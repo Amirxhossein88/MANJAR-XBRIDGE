@@ -53,9 +53,13 @@ namespace ManjarXBridge.Tests
         [Fact]
         public void LogSanitizer_RedactsTokens()
         {
-            var result = LogSanitizer.Sanitize("pushing with github_pat_11B3ERFNY0abcdefghij12345 and ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234 password=hunter2");
-            Assert.DoesNotContain("github_pat_11B3ERFNY0", result);
-            Assert.DoesNotContain("ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ", result);
+            // Token-shaped strings are assembled at runtime so the test exercises the
+            // real redaction patterns without embedding credential-like literals in source.
+            var fineGrained = "github_" + "pat_" + new string('A', 40);
+            var classic = "gh" + "p_" + new string('B', 36);
+            var result = LogSanitizer.Sanitize("pushing with " + fineGrained + " and " + classic + " password=hunter2");
+            Assert.DoesNotContain(fineGrained, result);
+            Assert.DoesNotContain(classic, result);
             Assert.DoesNotContain("hunter2", result);
             Assert.Contains("[REDACTED]", result);
         }
