@@ -36,10 +36,16 @@ namespace ManjarXBridge.App.Controls
             set => SetValue(DotBrushProperty, value);
         }
 
-        public StatusChip()
+        // WPF requires DefaultStyleKey metadata overrides to happen exactly ONCE per type,
+        // in a STATIC constructor. Doing it per-instance throws on the second instance.
+        static StatusChip()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(StatusChip),
                 new FrameworkPropertyMetadata(typeof(StatusChip)));
+        }
+
+        public StatusChip()
+        {
             UpdateDot();
         }
 

@@ -37,14 +37,19 @@ namespace ManjarXBridge.App.Controls
         public bool IsIndeterminate { get => (bool)GetValue(IsIndeterminateProperty); set => SetValue(IsIndeterminateProperty, value); }
         public bool HasValue { get => (bool)GetValue(HasValueProperty); set => SetValue(HasValueProperty, value); }
 
-        public MetricBar()
+        // WPF requires DefaultStyleKey metadata overrides to happen exactly ONCE per type,
+        // in a STATIC constructor. Doing it per-instance throws on the second instance
+        // ("metadata ... is already overridden"), which crashed the launcher at startup.
+        static MetricBar()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(MetricBar),
                 new FrameworkPropertyMetadata(typeof(MetricBar)));
-            if (BarBrush == null)
-            {
-                BarBrush = Application.Current?.TryFindResource("AccentBrush") as Brush ?? Brushes.Purple;
-            }
+        }
+
+        public MetricBar()
+        {
+            // Default BarBrush is provided by the style (DynamicResource AccentBrush) so it
+            // follows the active accent theme. No work needed in the constructor.
         }
 
         private static void OnPercentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

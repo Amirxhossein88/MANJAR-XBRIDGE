@@ -4,7 +4,7 @@
 
 # MANJAR XBRIDGE
 
-**v0.1.0 — Foundation & Launcher Core**
+**v0.1.1 — Foundation & Launcher Core**
 
 *Your Hardware. Your Games. No Limits.*
 
@@ -12,11 +12,13 @@
 
 ---
 
-MANJAR XBRIDGE is a Windows gaming compatibility and performance launcher built for older and low-end PCs. Version 0.1.0 is the first real, working foundation: accurate hardware detection, a safe game library and launch engine, honest performance telemetry, and the modular provider architecture that future compatibility and rendering engines will plug into.
+MANJAR XBRIDGE is a Windows gaming compatibility and performance launcher built for older and low-end PCs. Version 0.1.1 is the first real, working foundation: accurate hardware detection, a safe game library and launch engine, honest performance telemetry, and the modular provider architecture that future compatibility and rendering engines will plug into.
+
+> **v0.1.1 is a startup hotfix.** The v0.1.0 package could crash at launch with a `MetricBar` constructor error. See [docs/RELEASE-NOTES-v0.1.1.md](docs/RELEASE-NOTES-v0.1.1.md) — if you still have the v0.1.0 build, replace it with this one.
 
 This release makes **no fake claims**: no engine is bundled yet, no optimization switch pretends to work, and every value it shows was actually detected on your machine or is displayed as `Unknown`.
 
-## Features (v0.1.0)
+## Features (v0.1.1)
 
 - **Dashboard** — CPU / GPU(s) / RAM / VRAM / OS / driver / storage cards, live utilization, selected game and launcher status, system refresh button.
 - **Hardware detection engine** — WMI-based (CPU, multiple GPUs, driver versions, VRAM with registry fallback, RAM, OS, disks). Every value carries its detection **source** and **confidence**. Unknown values are shown as `Unknown`, never invented.
@@ -36,7 +38,7 @@ This release makes **no fake claims**: no engine is bundled yet, no optimization
 
 ## Installation
 
-1. Download `ManjarXBridge-v0.1.0-win-x64.zip` from the [Releases](https://github.com/Amirxhossein88/MANJAR-XBRIDGE/releases) page.
+1. Download `ManjarXBridge-v0.1.1-win-x64.zip` from the [Releases](https://github.com/Amirxhossein88/MANJAR-XBRIDGE/releases) page.
 2. Extract the folder anywhere (no installer needed).
 3. Run `ManjarXBridge.App.exe`.
 
@@ -78,7 +80,7 @@ MANJAR-XBRIDGE/
 └── ManjarXBridge.sln
 ```
 
-## Known limitations (v0.1.0)
+## Known limitations (v0.1.1)
 
 Read [docs/KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md). Highlights:
 

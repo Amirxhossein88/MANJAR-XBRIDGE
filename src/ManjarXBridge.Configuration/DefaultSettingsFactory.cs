@@ -7,7 +7,7 @@ namespace ManjarXBridge.Configuration
             return new AppSettings
             {
                 SettingsVersion = SettingsMigrator.CurrentVersion,
-                AppVersionAtLastSave = "0.1.0"
+                AppVersionAtLastSave = "0.1.1"
             };
         }
     }

@@ -1,4 +1,4 @@
-# Known limitations (v0.1.0)
+# Known limitations (v0.1.1)
 
 This list exists so the launcher never lies to you. Every item here is planned work, not a hidden failure.
 

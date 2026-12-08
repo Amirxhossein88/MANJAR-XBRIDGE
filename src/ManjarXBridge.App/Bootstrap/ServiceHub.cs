@@ -33,7 +33,7 @@ namespace ManjarXBridge.App.Bootstrap
         public static IDialogService Dialogs { get; private set; }
         public static ThemeService Themes { get; private set; }
 
-        public static string Version => "0.1.0";
+        public static string Version => "0.1.1";
         public static string Slogan => "Your Hardware. Your Games. No Limits.";
 
         public static void Init()

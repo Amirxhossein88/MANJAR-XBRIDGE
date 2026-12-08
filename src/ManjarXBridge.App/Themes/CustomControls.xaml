@@ -42,6 +42,7 @@
 
     <!-- MetricBar -->
     <Style TargetType="local:MetricBar">
+        <Setter Property="BarBrush" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:MetricBar">

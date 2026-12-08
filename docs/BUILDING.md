@@ -29,7 +29,7 @@ src/ManjarXBridge.App/bin/Release/net481/ManjarXBridge.App.exe
 
 ## Packaging a release layout
 
-Copy the contents of `src/ManjarXBridge.App/bin/Release/net481/` into `dist/ManjarXBridge-v0.1.0-win-x64/` together with `README.md`, `docs/` and `examples/`. The GitHub Actions workflow `release.yml` does exactly this and attaches `ManjarXBridge-v0.1.0-win-x64.zip` to the release when a `v*` tag is pushed.
+Copy the contents of `src/ManjarXBridge.App/bin/Release/net481/` into `dist/ManjarXBridge-v0.1.1-win-x64/` together with `README.md`, `docs/` and `examples/`. The GitHub Actions workflow `release.yml` does exactly this and attaches `ManjarXBridge-v0.1.1-win-x64.zip` to the release when a `v*` tag is pushed.
 
 ## CI
 

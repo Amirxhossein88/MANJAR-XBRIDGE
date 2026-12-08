@@ -7,7 +7,7 @@ namespace ManjarXBridge.Configuration
     public sealed class AppSettings
     {
         public int SettingsVersion { get; set; } = 1;
-        public string AppVersionAtLastSave { get; set; } = "0.1.0";
+        public string AppVersionAtLastSave { get; set; } = "0.1.1";
 
         public ThemeSettings Theme { get; set; } = new ThemeSettings();
         public string SelectedGameId { get; set; }
