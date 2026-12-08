@@ -1,0 +1,146 @@
+<UserControl x:Class="ManjarXBridge.App.Views.Pages.PerformancePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ManjarXBridge.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="26,20,26,4">
+            <TextBlock Text="Performance" Style="{StaticResource H1}"/>
+            <TextBlock Text="Live system telemetry and performance profile definitions. Optimization engines arrive in future versions."
+                       Style="{StaticResource AppTextSecondary}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
+            <StackPanel>
+
+                <!-- Live metrics -->
+                <WrapPanel>
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <controls:MetricBar Title="CPU utilization" Percent="{Binding Sample.CpuPercent, Mode=OneWay}"/>
+                            <TextBlock Text="Processor % Processor Time (total)" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <controls:MetricBar Title="RAM usage" Percent="{Binding Sample.RamUsedPercent, Mode=OneWay}"/>
+                            <TextBlock Text="{Binding RamDetailText}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <controls:MetricBar Title="GPU utilization" Percent="{Binding Sample.GpuPercent, Mode=OneWay}"/>
+                            <TextBlock Text="{Binding GpuNote}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <controls:MetricBar Title="VRAM usage (dedicated)" Percent="{x:Null}"/>
+                            <TextBlock Text="{Binding VramDetailText}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Running process -->
+                    <Border Style="{StaticResource CardHoverable}" Width="676" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="Running game process" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding RunningProcessText}" Style="{StaticResource AppText}"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding SelectedGame.ExecutablePath}" Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding SelectedGame.ExecutablePath}"
+                                       Visibility="{Binding SelectedGame, Converter={StaticResource NullToCollapsed}}"/>
+                            <TextBlock Text="No game selected - pick one in the Game Library." Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0"
+                                       Visibility="{Binding SelectedGame, Converter={StaticResource NullToVisible}}"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Profile section -->
+                <Border Style="{StaticResource Card}" Margin="0,8,0,0" Padding="20">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,4">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Performance profile" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                                <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="5" Padding="7,2"
+                                        Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="DEFINITIONS ONLY" Style="{StaticResource BadgeText}"
+                                               Foreground="{StaticResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveProfileCommand}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="Save selection"/>
+                            </Button>
+                        </Grid>
+                        <Border Background="#20FACC15" CornerRadius="8" Padding="12,8" Margin="0,8,0,14">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Icon.Warning}" Width="14" Height="14" Stretch="Uniform"
+                                      Stroke="{StaticResource WarnBrush}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="900"
+                                           Text="v0.1: profiles are definitions and saved configuration only. Nothing is applied to your system - no services are touched, no hidden settings are modified."/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Profiles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="330" Margin="0,0,14,14" CornerRadius="14" Padding="16"
+                                            Background="{StaticResource Bg2Brush}" BorderThickness="1" Cursor="Hand"
+                                            BorderBrush="{StaticResource StrokeSoftBrush}">
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick"
+                                                          Command="{Binding DataContext.SelectProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                          CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Ellipse Width="9" Height="9" VerticalAlignment="Center">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="Transparent"/>
+                                                            <Setter Property="Stroke" Value="{StaticResource Text3Brush}"/>
+                                                            <Setter Property="StrokeThickness" Value="1.4"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Selected}" Value="True">
+                                                                    <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+                                                                    <Setter Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource H3}" Margin="10,0,0,0"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,8,0,0"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="{Binding SaveStateText}" Style="{StaticResource AppTextSecondary}"
+                                   Visibility="{Binding SaveStateText, Converter={StaticResource StringNotEmptyToVis}}"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

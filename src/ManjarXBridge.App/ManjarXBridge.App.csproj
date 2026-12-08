@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../assets/icons/app.ico</ApplicationIcon>
+    <AssemblyName>ManjarXBridge.App</AssemblyName>
+    <RootNamespace>ManjarXBridge.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net481" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ManjarXBridge.Core\ManjarXBridge.Core.csproj" />
+    <ProjectReference Include="..\ManjarXBridge.Logging\ManjarXBridge.Logging.csproj" />
+    <ProjectReference Include="..\ManjarXBridge.Configuration\ManjarXBridge.Configuration.csproj" />
+    <ProjectReference Include="..\ManjarXBridge.Compatibility\ManjarXBridge.Compatibility.csproj" />
+    <ProjectReference Include="..\ManjarXBridge.Hardware\ManjarXBridge.Hardware.csproj" />
+    <ProjectReference Include="..\ManjarXBridge.GameLauncher\ManjarXBridge.GameLauncher.csproj" />
+  </ItemGroup>
+
+</Project>

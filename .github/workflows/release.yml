@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build solution (Release x64)
+        run: dotnet build ManjarXBridge.sln -c Release
+
+      - name: Run tests
+        run: dotnet test tests/ManjarXBridge.Tests -c Release --no-build --verbosity normal
+
+      - name: Smoke-launch the built application
+        shell: pwsh
+        run: |
+          $exe = "src/ManjarXBridge.App/bin/Release/net481/ManjarXBridge.App.exe"
+          if (-not (Test-Path $exe)) { throw "Built exe not found: $exe" }
+          $proc = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          if ($proc.HasExited) {
+            throw "Application exited immediately (exit code $($proc.ExitCode)). Startup smoke test failed."
+          }
+          Write-Host "Application stayed alive for 8s - startup OK."
+          Stop-Process -Id $proc.Id -Force
+
+      - name: Assemble dist folder
+        shell: pwsh
+        run: |
+          $dist = "dist/ManjarXBridge-v0.1.0-win-x64"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item -Recurse -Force src/ManjarXBridge.App/bin/Release/net481/* $dist/
+          Copy-Item README.md $dist/
+          New-Item -ItemType Directory -Force -Path "$dist/docs" | Out-Null
+          Copy-Item docs/* "$dist/docs/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "$dist/examples" | Out-Null
+          Copy-Item examples/* "$dist/examples/" -Recurse -Force
+          Compress-Archive -Path $dist -DestinationPath "dist/ManjarXBridge-v0.1.0-win-x64.zip" -Force
+          Get-ChildItem $dist | Select-Object Name, Length
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "MANJAR XBRIDGE v0.1.0 - Foundation & Launcher Core"
+          body_path: docs/RELEASE-NOTES-v0.1.0.md
+          files: dist/ManjarXBridge-v0.1.0-win-x64.zip
+          fail_on_unmatched_files: true

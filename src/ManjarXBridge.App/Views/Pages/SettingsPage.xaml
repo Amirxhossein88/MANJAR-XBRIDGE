@@ -1,0 +1,217 @@
+<UserControl x:Class="ManjarXBridge.App.Views.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ManjarXBridge.App.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="26,20,26,4">
+            <TextBlock Text="Settings" Style="{StaticResource H1}"/>
+            <TextBlock Text="{Binding SaveHint}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
+            <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+
+                <!-- Appearance -->
+                <Border Style="{StaticResource Card}" Margin="0,2,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Appearance" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Window theme" Style="{StaticResource AppTextSecondary}" Margin="0,0,0,10"/>
+                        <ItemsControl ItemsSource="{Binding WindowThemes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="12" Padding="16,10" Margin="0,0,12,0" Cursor="Hand"
+                                            Background="{StaticResource Bg3Brush}" BorderThickness="1"
+                                            BorderBrush="{StaticResource StrokeSoftBrush}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="{StaticResource StrokeSoftBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Selected}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick"
+                                                          Command="{Binding DataContext.SelectThemeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                          CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Accent color" Style="{StaticResource AppTextSecondary}" Margin="0,14,0,10"/>
+                        <ItemsControl ItemsSource="{Binding Accents}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="10" Margin="0,0,12,0" Cursor="Hand" Padding="10,8"
+                                            Background="{StaticResource Bg3Brush}" BorderThickness="1"
+                                            BorderBrush="{StaticResource StrokeSoftBrush}">
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick"
+                                                          Command="{Binding DataContext.SelectAccentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                          CommandParameter="{Binding}"/>
+                                        </Border.InputBindings>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="14" Height="14" VerticalAlignment="Center"
+                                                     Fill="{Binding Name, Converter={StaticResource AccentNameToBrush}}"/>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource AppTextSecondary}" Margin="8,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Behavior -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Behavior" Style="{StaticResource H2}" Margin="0,0,0,14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Detect hardware automatically on start" Style="{StaticResource AppText}"/>
+                                <TextBlock Text="Runs one WMI detection pass when the launcher opens." Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoDetectOnStart, Mode=TwoWay}"/>
+                        </Grid>
+                        <Separator Background="{StaticResource StrokeSoftBrush}" Height="1" Margin="0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Auto-select the first game" Style="{StaticResource AppText}"/>
+                                <TextBlock Text="When a newly added game becomes the selected launch target." Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoSelectFirstGame, Mode=TwoWay}"/>
+                        </Grid>
+                        <Separator Background="{StaticResource StrokeSoftBrush}" Height="1" Margin="0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Live log tail" Style="{StaticResource AppText}"/>
+                                <TextBlock Text="Stream new log lines into the Logs page in real time." Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding LiveLogTail, Mode=TwoWay}"/>
+                        </Grid>
+                        <Separator Background="{StaticResource StrokeSoftBrush}" Height="1" Margin="0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Remember window size and position" Style="{StaticResource AppText}"/>
+                                <TextBlock Text="Restores window bounds on the next start." Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding RememberBounds, Mode=TwoWay}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Launch -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Launch defaults" Style="{StaticResource H2}" Margin="0,0,0,12"/>
+                        <TextBlock Text="Default command-line arguments (used when a game has no arguments of its own)"
+                                   Style="{StaticResource AppTextSecondary}" Margin="0,0,0,8"/>
+                        <TextBox Style="{StaticResource AppTextBox}" Text="{Binding DefaultArguments, UpdateSourceTrigger=LostFocus, Mode=TwoWay}"
+                                 MaxWidth="520" HorizontalAlignment="Left"/>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Always use the executable folder as working directory" Style="{StaticResource AppText}"/>
+                                <TextBlock Text="Recommended. Uncheck to set a custom working directory per game." Style="{StaticResource Caption}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AlwaysUseExeDirectory, Mode=TwoWay}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Runtime paths -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Compatibility engine paths" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Root folder where future compatibility/rendering engines will be looked up (v0.1 stores the path; availability is checked live on the Compatibility page)."
+                                   Style="{StaticResource AppTextSecondary}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource AppTextBox}" Text="{Binding EnginesRootPath, UpdateSourceTrigger=LostFocus, Mode=TwoWay}"
+                                     Margin="0,0,10,0"/>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding BrowseEnginesCommand}"
+                                    Content="Browse..."/>
+                        </Grid>
+                        <TextBlock Text="{Binding EnginesDefaultText, StringFormat='Default: {0}'}" Style="{StaticResource Caption}"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Data -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Data and backups" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{Binding DataRootText, StringFormat='Data root: {0}'}" Style="{StaticResource Caption}"
+                                   Margin="0,0,0,14" TextTrimming="CharacterEllipsis" ToolTip="{Binding DataRootText}"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenDataCommand}" Margin="0,0,10,10" Content="Open data folder"/>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenLogsCommand}" Margin="0,0,10,10" Content="Open logs folder"/>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding BackupCommand}" Margin="0,0,10,10" Content="Back up settings now"/>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding RestoreCommand}" Margin="0,0,10,10" Content="Restore latest backup"/>
+                            <Button Style="{StaticResource DangerButton}" Command="{Binding ResetCommand}" Margin="0,0,10,10" Content="Reset to defaults"/>
+                        </WrapPanel>
+                        <TextBlock Text="A timestamped backup is created automatically before every settings change; the last 10 are kept."
+                                   Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- About -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource Icon.App}" Width="26" Height="26" Stretch="Uniform"
+                                  Fill="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{Binding VersionText}" Style="{StaticResource H2}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SloganText}" Style="{StaticResource AppTextSecondary}" Margin="0,8,0,0"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="MANJAR XBRIDGE is a local launcher: it detects your hardware, registers and starts games you choose, and logs everything it does. It never injects into processes, never patches game files and never bypasses DRM."/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

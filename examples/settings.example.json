@@ -1,0 +1,45 @@
+{
+  "settingsVersion": 1,
+  "appVersionAtLastSave": "0.1.0",
+  "theme": {
+    "windowTheme": "Obsidian",
+    "accent": "VioletPulse"
+  },
+  "selectedGameId": "0f2f9d5c-5e5e-4d1a-9f7a-1a2b3c4d5e6f",
+  "games": [
+    {
+      "id": "0f2f9d5c-5e5e-4d1a-9f7a-1a2b3c4d5e6f",
+      "name": "Example Game",
+      "executablePath": "D:\\Games\\ExampleGame\\Binaries\\Win64\\ExampleGame.exe",
+      "workingDirectory": "",
+      "arguments": "-novid",
+      "iconPath": "",
+      "addedUtc": "2026-12-08T12:00:00.0000000Z",
+      "lastLaunchedUtc": null
+    }
+  ],
+  "performance": {
+    "selectedProfile": "Balanced"
+  },
+  "launch": {
+    "defaultArguments": "",
+    "alwaysUseExeDirectory": true,
+    "customWorkingDirectory": ""
+  },
+  "window": {
+    "width": 1280,
+    "height": 800,
+    "left": null,
+    "top": null,
+    "isMaximized": false,
+    "rememberBounds": true
+  },
+  "general": {
+    "autoDetectOnStart": true,
+    "autoSelectFirstGame": true,
+    "liveLogTail": true
+  },
+  "compatibility": {
+    "enginesRootPath": ""
+  }
+}

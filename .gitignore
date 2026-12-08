@@ -1,0 +1,22 @@
+# Build artifacts
+bin/
+obj/
+artifacts/
+dist/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Logs and local data
+*.log
+*.corrupt-*
+
+# Tooling
+tools/
+.dotnet/
+.nuget/
+
+# OS noise
+.DS_Store
+Thumbs.db

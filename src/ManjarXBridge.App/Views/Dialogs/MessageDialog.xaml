@@ -1,0 +1,21 @@
+<Window x:Class="ManjarXBridge.App.Views.Dialogs.MessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="MANJAR XBRIDGE" Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="NoResize"
+        Background="{StaticResource Bg0Brush}" ShowInTaskbar="False">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="0" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+    <Border BorderBrush="{StaticResource StrokeBrush}" BorderThickness="1" Background="{StaticResource Bg1Brush}">
+        <StackPanel Margin="22">
+            <TextBlock x:Name="TitleText" Text="Title" Style="{StaticResource H2}" Margin="0,2,30,0"/>
+            <TextBlock x:Name="MessageText" Text="Message" Style="{StaticResource AppTextSecondary}"
+                       Margin="0,14,0,6" TextWrapping="Wrap"/>
+            <Button Style="{StaticResource PrimaryButton}" Content="OK" HorizontalAlignment="Right"
+                    Margin="0,16,0,0" Click="OnOk"/>
+        </StackPanel>
+    </Border>
+</Window>
