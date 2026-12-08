@@ -33,12 +33,61 @@ jobs:
           $exe = "src/ManjarXBridge.App/bin/Release/net481/ManjarXBridge.App.exe"
           if (-not (Test-Path $exe)) { throw "Built exe not found: $exe" }
           $proc = Start-Process -FilePath $exe -PassThru
-          Start-Sleep -Seconds 8
+          Start-Sleep -Seconds 10
           if ($proc.HasExited) {
             throw "Application exited immediately (exit code $($proc.ExitCode)). Startup smoke test failed."
           }
-          Write-Host "Application stayed alive for 8s - startup OK."
+
+          # A crash during startup shows a MessageBox and keeps the process alive,
+          # so "still running" alone is NOT enough. Detect any standard dialog
+          # window (class #32770) owned by the process - that means an error
+          # dialog is up and the real UI never appeared.
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Runtime.InteropServices;
+          public static class WinEnum {
+            public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+            [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
+          }
+          "@
+          $dialogFound = $false
+          $cb = [WinEnum+EnumWindowsProc]{
+            param($hWnd, $lParam)
+            $pid2 = 0
+            [WinEnum]::GetWindowThreadProcessId($hWnd, [ref]$pid2) | Out-Null
+            if ($pid2 -eq $proc.Id) {
+              $sb = New-Object System.Text.StringBuilder 256
+              [WinEnum]::GetClassName($hWnd, $sb, 256) | Out-Null
+              $cls = $sb.ToString()
+              Write-Host "window: pid=$pid2 class=$cls"
+              if ($cls -eq "#32770") { $script:dialogFound = $true }
+            }
+            return $true
+          }
+          [WinEnum]::EnumWindows($cb, [IntPtr]::Zero) | Out-Null
+          if ($dialogFound) {
+            Stop-Process -Id $proc.Id -Force
+            throw "Error dialog detected at startup (process alive but showing a dialog). Startup smoke test FAILED."
+          }
+
+          Write-Host "Application stayed alive 10s with a real main window and no dialogs - startup OK."
           Stop-Process -Id $proc.Id -Force
+
+          # Belt and braces: scan the launcher log for startup failures.
+          Start-Sleep -Seconds 2
+          $log = Join-Path $env:LOCALAPPDATA "ManjarXBridge/logs/launcher.log"
+          if (Test-Path $log) {
+            $bad = Select-String -Path $log -Pattern "Startup failed|Unhandled UI exception" -SimpleMatch:$false
+            if ($bad) {
+              $bad | ForEach-Object { Write-Host $_.Line }
+              throw "Launcher log contains startup failure entries. Startup smoke test FAILED."
+            }
+          } else {
+            Write-Host "launcher.log not found at $log - skipping log scan."
+          }
 
       - name: Assemble dist folder
         shell: pwsh
