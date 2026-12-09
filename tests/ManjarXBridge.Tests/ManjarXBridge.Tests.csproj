@@ -19,6 +19,8 @@
     <ProjectReference Include="..\..\src\ManjarXBridge.Logging\ManjarXBridge.Logging.csproj" />
     <ProjectReference Include="..\..\src\ManjarXBridge.Configuration\ManjarXBridge.Configuration.csproj" />
     <ProjectReference Include="..\..\src\ManjarXBridge.Compatibility\ManjarXBridge.Compatibility.csproj" />
+    <ProjectReference Include="..\..\src\ManjarXBridge.GtaSupport\ManjarXBridge.GtaSupport.csproj" />
+    <ProjectReference Include="..\..\src\ManjarXBridge.Benchmark\ManjarXBridge.Benchmark.csproj" />
   </ItemGroup>
 
 </Project>

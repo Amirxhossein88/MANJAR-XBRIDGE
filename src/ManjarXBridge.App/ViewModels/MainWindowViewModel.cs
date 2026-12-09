@@ -139,15 +139,18 @@ namespace ManjarXBridge.App.ViewModels
 
         private System.Collections.ObjectModel.ObservableCollection<NavItem> BuildNavItems()
         {
+            // v0.2.0: dedicated GTA VI navigation. Legacy pages (Library, System Info,
+            // Compatibility) remain compiled and reachable in code but are intentionally
+            // not part of the main navigation anymore.
             var items = new System.Collections.ObjectModel.ObservableCollection<NavItem>
             {
                 MakeItem(PageKind.Dashboard, "Dashboard", "Icon.Dashboard"),
-                MakeItem(PageKind.Library, "Game Library", "Icon.Library"),
-                MakeItem(PageKind.SystemInfo, "System Info", "Icon.System"),
+                MakeItem(PageKind.GtaSetup, "GTA VI Setup", "Icon.Setup"),
+                MakeItem(PageKind.Runtime, "Runtime Engine", "Icon.Runtime"),
                 MakeItem(PageKind.Performance, "Performance", "Icon.Performance"),
-                MakeItem(PageKind.Compatibility, "Compatibility", "Icon.Compatibility"),
-                MakeItem(PageKind.Settings, "Settings", "Icon.Settings"),
-                MakeItem(PageKind.Logs, "Logs", "Icon.Logs")
+                MakeItem(PageKind.Graphics, "Graphics Settings", "Icon.Graphics"),
+                MakeItem(PageKind.Logs, "Logs", "Icon.Logs"),
+                MakeItem(PageKind.Settings, "Settings", "Icon.Settings")
             };
             return items;
         }

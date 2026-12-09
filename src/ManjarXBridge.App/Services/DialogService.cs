@@ -11,6 +11,8 @@ namespace ManjarXBridge.App.Services
         string PickExecutable();
         string PickIconImage();
         string PickFolder();
+        /// <summary>Save-file dialog. Returns the chosen path or null when cancelled.</summary>
+        string SaveFile(string title, string filter, string defaultFileName);
         bool Confirm(string title, string message, string confirmLabel = "Confirm", bool danger = false);
         void Alert(string title, string message);
         bool EditGame(GameEntry game);
@@ -51,6 +53,17 @@ namespace ManjarXBridge.App.Services
             {
                 return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
             }
+        }
+
+        public string SaveFile(string title, string filter, string defaultFileName)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = title,
+                Filter = filter,
+                FileName = defaultFileName
+            };
+            return dialog.ShowDialog() == true ? dialog.FileName : null;
         }
 
         public bool Confirm(string title, string message, string confirmLabel = "Confirm", bool danger = false)

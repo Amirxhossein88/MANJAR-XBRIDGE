@@ -1,0 +1,167 @@
+<UserControl x:Class="ManjarXBridge.App.Views.Pages.GtaSetupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="26,20,26,4">
+            <TextBlock Text="GTA VI Setup" Style="{StaticResource H1}"/>
+            <TextBlock Text="Point MANJAR at your authorized GTA VI installation. Read-only validation - nothing in the game folder is modified."
+                       Style="{StaticResource AppTextSecondary}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
+            <StackPanel>
+
+                <!-- Installation folder -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Game installation folder" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="{Binding FolderText}" Style="{StaticResource AppText}"
+                                   Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding FolderText}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding BrowseFolderCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Icon.Folder}" Width="13" Height="13" Stretch="Uniform"
+                                          Fill="White" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Select folder"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding ClearFolderCommand}" Margin="10,0,0,0">
+                                <TextBlock Text="Clear"/>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding RevalidateCommand}" Margin="10,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Icon.Refresh}" Width="13" Height="13" Stretch="Uniform"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.6" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Re-validate"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ExecutableText}" Style="{StaticResource AppTextSecondary}"
+                                   Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Install health checks -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Installation health" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
+                        <ItemsControl ItemsSource="{Binding Checks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12,8"
+                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="52" CornerRadius="5" Padding="0,3" HorizontalAlignment="Left"
+                                                        VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="#20EF4444"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Passed}" Value="True">
+                                                                    <Setter Property="Background" Value="#204ADE80"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsKnown}" Value="False">
+                                                                    <Setter Property="Background" Value="#20FACC15"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock Text="{Binding ResultText}" FontSize="10.5" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Margin="12,0,0,0">
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                                               TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Runtime compatibility:" Style="{StaticResource AppText}" Margin="0,8,0,0" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding RuntimeCompatText}" Style="{StaticResource Caption}"
+                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="Shader preparation:" Style="{StaticResource AppText}" Margin="0,10,0,0" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ShaderPrepText}" Style="{StaticResource Caption}"
+                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding SsdText}" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Memory advisor -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Memory advisor (16 GB systems)" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                                <Border Background="#20FACC15" CornerRadius="5" Padding="7,2" Margin="12,0,0,0">
+                                    <TextBlock Text="EXPERIMENTAL CONFIGURATION" Style="{StaticResource BadgeText}"
+                                               Foreground="{StaticResource WarnBrush}"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding MemorySummaryText}" Style="{StaticResource AppTextSecondary}"
+                                   TextWrapping="Wrap"/>
+                        <ItemsControl ItemsSource="{Binding Findings}" Margin="0,12,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#204ADE80"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Level}" Value="warning">
+                                                        <Setter Property="Background" Value="#20FACC15"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Level}" Value="danger">
+                                                        <Setter Property="Background" Value="#20EF4444"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"
+                                                       TextWrapping="Wrap" MaxWidth="860" HorizontalAlignment="Left"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="Page File Advisor" Style="{StaticResource H3}" Margin="0,10,0,6"/>
+                        <TextBlock Text="{Binding PageFileText}" Style="{StaticResource AppTextSecondary}"
+                                   TextWrapping="Wrap" FontFamily="Consolas"/>
+                        <ItemsControl ItemsSource="{x:Static vm:PageFileAdvisorNotes.Notes}" Margin="0,10,0,0"
+                                      xmlns:vm="clr-namespace:ManjarXBridge.App.ViewModels">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                               MaxWidth="860" HorizontalAlignment="Left"
+                                               Margin="0,3,0,3">
+                                        <Run Text="&#x2022;  " Foreground="{StaticResource AccentBrush}"/>
+                                        <Run Text="{Binding Mode=OneWay}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="MANJAR never modifies page file settings, never kills applications and never disables Windows features."
+                                   Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

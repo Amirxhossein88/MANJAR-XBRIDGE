@@ -8,6 +8,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using ManjarXBridge.Core.Detection;
 using ManjarXBridge.Core.Helpers;
+using ManjarXBridge.GtaSupport.Gpu;
+using ManjarXBridge.GtaSupport.GtaGame;
+using ManjarXBridge.GtaSupport.Runtime;
 
 namespace ManjarXBridge.App.Converters
 {
@@ -247,6 +250,84 @@ namespace ManjarXBridge.App.Converters
                 default: return app.TryFindResource("InfoBrush") as Brush;
             }
         }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
+    }
+
+    /// <summary>Old Wolf runtime report -> status chip tone (honest colors).</summary>
+    public sealed class RuntimeStatusToToneConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var report = value as OldWolfRuntimeReport;
+            if (report == null)
+            {
+                return ManjarXBridge.App.Models.StatusTone.Neutral;
+            }
+            switch (report.Status)
+            {
+                case OldWolfStatus.Installed:
+                case OldWolfStatus.UpdateAvailable:
+                    return report.DotNet8DesktopRuntimePresent == false
+                        ? ManjarXBridge.App.Models.StatusTone.Warning
+                        : ManjarXBridge.App.Models.StatusTone.Success;
+                case OldWolfStatus.InstalledVersionUnknown:
+                    return ManjarXBridge.App.Models.StatusTone.Warning;
+                case OldWolfStatus.NotInstalled:
+                    return ManjarXBridge.App.Models.StatusTone.Danger;
+                default:
+                    return ManjarXBridge.App.Models.StatusTone.Neutral;
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
+    }
+
+    /// <summary>GTA VI install report -> status chip tone.</summary>
+    public sealed class GameStatusToToneConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var report = value as GtaGameReport;
+            if (report == null)
+            {
+                return ManjarXBridge.App.Models.StatusTone.Neutral;
+            }
+            if (string.IsNullOrWhiteSpace(report.GameFolder))
+            {
+                return ManjarXBridge.App.Models.StatusTone.Neutral;
+            }
+            return report.ExecutableFound
+                ? ManjarXBridge.App.Models.StatusTone.Success
+                : ManjarXBridge.App.Models.StatusTone.Danger;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
+    }
+
+    /// <summary>Polaris recognition -> status chip tone.</summary>
+    public sealed class PolarisStatusToToneConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var info = value as PolarisInfo;
+            if (info == null)
+            {
+                return ManjarXBridge.App.Models.StatusTone.Neutral;
+            }
+            return info.IsPolaris
+                ? ManjarXBridge.App.Models.StatusTone.Success
+                : ManjarXBridge.App.Models.StatusTone.Warning;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
+    }
+
+    /// <summary>bool -> 1.0/0.45 opacity for disabled option rows.</summary>
+    public sealed class BoolToOpacityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is bool b && b ? 1.0 : 0.45;
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => null;
     }

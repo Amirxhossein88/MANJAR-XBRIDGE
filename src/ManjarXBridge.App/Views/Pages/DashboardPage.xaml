@@ -12,7 +12,7 @@
         <Grid Grid.Row="0" Margin="26,20,26,4">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Dashboard" Style="{StaticResource H1}"/>
-                <TextBlock Text="{Binding StatusText}" Style="{StaticResource AppTextSecondary}"
+                <TextBlock Text="GTA VI on RX 580" Style="{StaticResource AppTextSecondary}"
                            Margin="16,3,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -31,132 +31,149 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
             <StackPanel>
 
-                <!-- Hero row -->
-                <Border Style="{StaticResource Card}" Padding="20">
+                <!-- Launch area -->
+                <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,14"
+                        BorderBrush="{StaticResource AccentSoftBrush}" BorderThickness="1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource Icon.App}" Width="34" Height="34" Stretch="Uniform"
-                                  Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="MANJAR XBRIDGE" Style="{StaticResource H2}"/>
-                                <TextBlock Text="Your Hardware. Your Games. No Limits." Style="{StaticResource AppTextSecondary}"/>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="GTA VI" Style="{StaticResource H1}" VerticalAlignment="Center"/>
+                                <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="5" Padding="8,3"
+                                        Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ProfileText}" Style="{StaticResource BadgeText}"
+                                               Foreground="{StaticResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding LaunchReadinessText}" Style="{StaticResource AppText}"
+                                       Margin="0,10,0,0"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <controls:StatusChip Text="{Binding RuntimeStatusText}"
+                                                     Tone="{Binding RuntimeReport, Converter={StaticResource RuntimeStatusToTone}}"/>
+                                <controls:StatusChip Text="{Binding GameStatusText}" Margin="8,0,0,0"
+                                                     Tone="{Binding GameReport, Converter={StaticResource GameStatusToTone}}"/>
+                                <controls:StatusChip Text="{Binding CompatibilityStatusText}" Margin="8,0,0,0"
+                                                     Tone="{Binding PolarisInfo, Converter={StaticResource PolarisStatusToTone}}"/>
                             </StackPanel>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding LiveCpuText}" Style="{StaticResource AppTextSecondary}"
-                                       Margin="0,0,14,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding LiveRamText}" Style="{StaticResource AppTextSecondary}"
-                                       Margin="0,0,18,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding LastRefreshText}" Style="{StaticResource Caption}"
-                                       VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Command="{Binding LaunchCommand}"
+                                VerticalAlignment="Center" Margin="20,0,0,0" MinWidth="200" MinHeight="46">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Icon.Play}" Width="16" Height="16" Stretch="Uniform"
+                                      Fill="White" Margin="0,0,10,0"/>
+                                <TextBlock Text="LAUNCH GTA VI" FontWeight="SemiBold" FontSize="14"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </Border>
 
+                <!-- FPS pair: REAL vs DISPLAYED - never merged -->
+                <WrapPanel Margin="0,0,0,2">
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="REAL FPS (rendered)" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding RealFpsText}" FontSize="34" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,8,0,0"/>
+                            <TextBlock Text="Frames actually rendered by the game (PresentMon capture)."
+                                       Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="DISPLAY FPS (generated)" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding DisplayFpsText}" FontSize="34" FontWeight="SemiBold"
+                                       Foreground="{StaticResource InfoBrush}" Margin="0,8,0,0"/>
+                            <TextBlock Text="Frames presented after frame generation (2X/3X). Shown separately from real FPS."
+                                       Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
+                        <StackPanel>
+                            <controls:MetricBar Title="Live utilization" Percent="{Binding LiveCpu, Mode=OneWay}"
+                                                Margin="0,0,0,10"/>
+                            <controls:MetricBar Title="Live RAM usage" Percent="{Binding LiveRam, Mode=OneWay}"/>
+                            <TextBlock Text="{Binding LastRefreshText}" Style="{StaticResource Caption}"
+                                       Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
                 <!-- Hardware cards -->
-                <WrapPanel Margin="0,14,0,0">
+                <WrapPanel>
+
+                    <!-- GPU -->
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Path Data="{StaticResource Icon.Performance}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <TextBlock Text="Graphics" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding GpuNameText}" Style="{StaticResource H2}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding GpuNameText}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="VRAM: "/>
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding VramText}"/>
+                                <TextBlock Style="{StaticResource AppTextDim}" Text="  |  Driver: "/>
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding DriverText}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                <TextBlock Style="{StaticResource AppTextDim}" Text="GPU util: "/>
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding GpuUtilText}"/>
+                                <TextBlock Style="{StaticResource AppTextDim}" Text="   VRAM used: "/>
+                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding VramUsedText}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CompatibilityStatusText}" Style="{StaticResource Caption}"
+                                       Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
 
                     <!-- CPU -->
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Icon.System}" Width="16" Height="16" Stretch="Uniform"
-                                          Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                    <TextBlock Text="Processor" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Border Background="{StaticResource Bg3Brush}" CornerRadius="5" Padding="7,2"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        ToolTip="{Binding Snapshot.Cpu.Name.Source}">
-                                    <TextBlock Text="WMI" Style="{StaticResource BadgeText}"
-                                               Foreground="{StaticResource Text3Brush}"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding Snapshot.Cpu.Name.Display}" Style="{StaticResource H2}"
-                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Snapshot.Cpu.Name.Display}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                                <TextBlock Style="{StaticResource AppTextSecondary}"
-                                           Text="{Binding Snapshot.Cpu.PhysicalCores.Display}"/>
-                                <TextBlock Style="{StaticResource AppTextDim}" Text=" cores + "/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}"
-                                           Text="{Binding Snapshot.Cpu.LogicalProcessors.Display}"/>
-                                <TextBlock Style="{StaticResource AppTextDim}" Text=" logical"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Path Data="{StaticResource Icon.System}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <TextBlock Text="Processor" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
+                                           VerticalAlignment="Center"/>
                             </StackPanel>
-                            <controls:MetricBar Title="Live utilization" Percent="{Binding LiveCpu, Mode=OneWay}"
-                                                Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding Snapshot.Cpu.Name.Source}" Style="{StaticResource Caption}"
-                                       Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding CpuNameText}" Style="{StaticResource H2}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding CpuNameText}"/>
+                            <TextBlock Text="{Binding LiveCpuText}" Style="{StaticResource AppTextSecondary}"
+                                       Margin="0,7,0,0"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- GPU -->
-                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18"
-                            Visibility="{Binding HasGpu, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Icon.Performance}" Width="16" Height="16" Stretch="Uniform"
-                                          Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                    <TextBlock Text="Graphics" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Border Background="{StaticResource Bg3Brush}" CornerRadius="5" Padding="7,2"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        ToolTip="{Binding PrimaryGpu.Name.Source}">
-                                    <TextBlock Text="WMI" Style="{StaticResource BadgeText}"
-                                               Foreground="{StaticResource Text3Brush}"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding PrimaryGpu.Name.Display}" Style="{StaticResource H2}"
-                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding PrimaryGpu.Name.Display}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="VRAM: "/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}"
-                                           Text="{Binding PrimaryGpu.VramBytes, Converter={StaticResource BytesToGb}}"
-                                           ToolTip="{Binding PrimaryGpu.VramNote}"/>
-                                <TextBlock Style="{StaticResource AppTextDim}" Text="  |  Driver: "/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}"
-                                           Text="{Binding PrimaryGpu.DriverVersion.Display}"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding PrimaryGpu.VramNote}" Style="{StaticResource Caption}"
-                                       Margin="0,10,0,0" TextWrapping="Wrap"
-                                       ToolTip="{Binding PrimaryGpu.VramNote}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- RAM -->
+                    <!-- Memory: total, available, commit - all real sources -->
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
                         <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Icon.Dashboard}" Width="16" Height="16" Stretch="Uniform"
-                                          Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                    <TextBlock Text="Memory" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Border Background="{StaticResource Bg3Brush}" CornerRadius="5" Padding="7,2"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        ToolTip="{Binding Snapshot.Memory.TotalBytes.Source}">
-                                    <TextBlock Text="WMI" Style="{StaticResource BadgeText}"
-                                               Foreground="{StaticResource Text3Brush}"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Style="{StaticResource H2}">
-                                <Run Text="{Binding Snapshot.Memory.TotalBytes, Converter={StaticResource BytesToGb}, Mode=OneWay}"/>
-                                <Run Text=" total" Foreground="#A6A6C0" FontSize="14"/>
-                            </TextBlock>
-                            <controls:MetricBar Title="Live usage" Percent="{Binding LiveRam, Mode=OneWay}"
-                                                Margin="0,12,0,0"/>
-                            <TextBlock Text="{Binding Snapshot.Memory.TotalBytes.Source}" Style="{StaticResource Caption}"
-                                       Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Path Data="{StaticResource Icon.Dashboard}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <TextBlock Text="Memory" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource H2}" Text="Physical RAM"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                <TextBlock Style="{StaticResource AppText}" Text="{Binding RamTotalText}" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource AppTextDim}" Text=" total   "/>
+                                <TextBlock Style="{StaticResource AppText}" Text="{Binding RamAvailableText}" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource AppTextDim}" Text=" available"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CommitText}" Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
+                                       ToolTip="Commit charge / commit limit (RAM + page files) from the Windows kernel."/>
+                            <TextBlock Text="{Binding LiveRamText}" Style="{StaticResource AppTextSecondary}"
+                                       Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
 
@@ -170,90 +187,29 @@
                                 <TextBlock Text="Operating system" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding Snapshot.Os.Edition.Display}" Style="{StaticResource H2}"
-                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Snapshot.Os.Edition.Display}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding Snapshot.Os.Version.Display}"/>
-                                <TextBlock Style="{StaticResource AppTextDim}" Text="  build "/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding Snapshot.Os.Build.Display}"/>
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                                <TextBlock Style="{StaticResource AppTextDim}" Text="Architecture: "/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}" Text="{Binding Snapshot.Os.Architecture.Display}"/>
-                            </StackPanel>
-                            <TextBlock Text="{Binding Snapshot.Os.Edition.Source}" Style="{StaticResource Caption}"
-                                       Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding OsText}" Style="{StaticResource H2}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding OsText}"/>
+                            <TextBlock Text="{Binding RuntimeVersionText}" Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
-                    <!-- Selected game -->
+                    <!-- Game + runtime -->
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource Icon.Library}" Width="16" Height="16" Stretch="Uniform"
+                                <Path Data="{StaticResource Icon.Setup}" Width="16" Height="16" Stretch="Uniform"
                                       Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                <TextBlock Text="Selected game" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
+                                <TextBlock Text="Installation" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding SelectedGame.Name}" Style="{StaticResource H2}"
-                                       TextTrimming="CharacterEllipsis"
-                                       Visibility="{Binding HasSelectedGame, Converter={StaticResource BoolToVis}}"/>
-                            <TextBlock Text="No game selected - add one in the Game Library"
-                                       Style="{StaticResource AppTextSecondary}"
-                                       Visibility="{Binding HasSelectedGame, Converter={StaticResource BoolToVisInverted}}"/>
-                            <TextBlock Text="{Binding SelectedGame.ExecutablePath}" Style="{StaticResource Caption}"
-                                       Margin="0,7,0,0" TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding SelectedGame.ExecutablePath}"
-                                       Visibility="{Binding HasSelectedGame, Converter={StaticResource BoolToVis}}"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0"
-                                        Visibility="{Binding HasSelectedGame, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{Binding GameStatusText}" Style="{StaticResource AppTextSecondary}"/>
-                                <TextBlock Text="{Binding SelectedGameDriveText}" Style="{StaticResource Caption}"
-                                           Margin="12,0,0,0"/>
-                            </StackPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding LaunchCommand}" Margin="0,14,0,0"
-                                    HorizontalAlignment="Left">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource Icon.Play}" Width="12" Height="12" Stretch="Uniform"
-                                          Fill="White" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Launch game"/>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Storage -->
-                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="{StaticResource Icon.Folder}" Width="16" Height="16" Stretch="Uniform"
-                                      Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                <TextBlock Text="Storage" Style="{StaticResource CardTitle}" Margin="9,0,0,0"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <ItemsControl ItemsSource="{Binding Snapshot.Drives}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Margin="0,4,0,4">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Letter}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
-                                                <TextBlock Text="{Binding Label, TargetNullValue=(no label)}" Style="{StaticResource AppTextDim}"
-                                                           Margin="8,0,0,0"/>
-                                                <TextBlock Text="{Binding FreeBytes, Converter={StaticResource BytesToHuman}, StringFormat='{}{0} free'}"
-                                                           Style="{StaticResource AppTextSecondary}" HorizontalAlignment="Right"
-                                                           Margin="16,0,0,0"/>
-                                            </StackPanel>
-                                            <ProgressBar Style="{StaticResource AppProgressBar}" Maximum="100" Minimum="0"
-                                                        Value="{Binding UsedPercent, Mode=OneWay}" Margin="0,6,0,0"
-                                                        Foreground="{StaticResource AccentDeepBrush}"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Text="No fixed drives detected" Style="{StaticResource AppTextSecondary}"
-                                       Visibility="{Binding HasNoDrives, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{Binding GameFolderText}" Style="{StaticResource AppText}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding GameFolderText}"/>
+                            <TextBlock Text="{Binding RuntimeVersionText}" Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="Configure the folder in GTA VI Setup; manage Old Wolf in Runtime Engine."
+                                       Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
@@ -269,7 +225,7 @@
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                         <TextBlock Text="{Binding WarningCountText}" Style="{StaticResource AppTextSecondary}"
                                    Margin="10,0,0,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Some hardware values could not be read and are shown as Unknown. Details are on the System Info page and in the logs."
+                        <TextBlock Text="Some hardware values could not be read and are shown as Unknown. Details are in the logs."
                                    Style="{StaticResource Caption}" Margin="12,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>

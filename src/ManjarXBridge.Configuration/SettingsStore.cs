@@ -87,7 +87,7 @@ namespace ManjarXBridge.Configuration
             EnsureDirectories();
             try
             {
-                settings.AppVersionAtLastSave = "0.1.1";
+                settings.AppVersionAtLastSave = "0.2.0";
                 settings.SettingsVersion = SettingsMigrator.CurrentVersion;
 
                 // Automatic backup before modifying the existing file.

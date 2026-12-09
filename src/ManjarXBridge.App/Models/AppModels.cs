@@ -6,12 +6,17 @@ namespace ManjarXBridge.App.Models
     public enum PageKind
     {
         Dashboard,
+        GtaSetup,
+        Runtime,
+        Performance,
+        Graphics,
+        Logs,
+        Settings,
+        // Legacy v0.1 pages: kept compiled and functional, but no longer in the main
+        // navigation. They stay reachable for compatibility with existing code paths.
         Library,
         SystemInfo,
-        Performance,
-        Compatibility,
-        Settings,
-        Logs
+        Compatibility
     }
 
     public enum StatusTone

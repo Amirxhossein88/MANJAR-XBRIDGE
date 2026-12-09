@@ -1,6 +1,6 @@
 {
   "settingsVersion": 1,
-  "appVersionAtLastSave": "0.1.1",
+  "appVersionAtLastSave": "0.2.0",
   "theme": {
     "windowTheme": "Obsidian",
     "accent": "VioletPulse"
@@ -41,5 +41,32 @@
   },
   "compatibility": {
     "enginesRootPath": ""
+  },
+  "gta": {
+    "gameFolder": "D:\\Games\\GTA6",
+    "installedRuntimeVersion": "0.3.4",
+    "runtimeInstallPath": "",
+    "checkRuntimeUpdatesOnStart": false,
+    "warnOnLowMemoryBeforeLaunch": true,
+    "selectedGtaProfile": "rx580-performance",
+    "graphicsProfiles": [
+      {
+        "id": "current",
+        "displayName": "RX580 PERFORMANCE",
+        "runtimeVersion": "0.3.4",
+        "outputResolution": "1280x720",
+        "graphicsProfile": "Performance",
+        "upscaler": "Title23",
+        "frameGeneration": "Off",
+        "frameGenerationTarget": "Auto"
+      }
+    ]
+  },
+  "benchmark": {
+    "warmupSeconds": 30,
+    "durationSeconds": 120,
+    "presentMonPath": "",
+    "elevatePresentMon": true,
+    "selectedBenchmarkProfile": "720p-performance"
   }
 }

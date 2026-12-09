@@ -10,12 +10,45 @@
 
         <StackPanel Grid.Row="0" Margin="26,20,26,4">
             <TextBlock Text="Performance" Style="{StaticResource H1}"/>
-            <TextBlock Text="Live system telemetry and performance profile definitions. Optimization engines arrive in future versions."
+            <TextBlock Text="Real telemetry, real frame-time benchmarks. Every number is measured or marked Not available."
                        Style="{StaticResource AppTextSecondary}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
             <StackPanel>
+
+                <!-- FPS pair -->
+                <WrapPanel>
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="REAL FPS (rendered)" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding RealFpsText}" FontSize="30" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0"/>
+                            <TextBlock Text="Application-rendered frames only (PresentMon capture)."
+                                       Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="DISPLAY FPS (generated)" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding DisplayFpsText}" FontSize="30" FontWeight="SemiBold"
+                                       Foreground="{StaticResource InfoBrush}" Margin="0,6,0,0"/>
+                            <TextBlock Text="Displayed frames after frame generation - a separate metric, never mixed with real FPS."
+                                       Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
+                        <StackPanel>
+                            <TextBlock Text="Game process" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Text="{Binding GameProcessText}" Style="{StaticResource AppTextSecondary}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding CommitDetailText}" Style="{StaticResource Caption}"
+                                       Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
 
                 <!-- Live metrics -->
                 <WrapPanel>
@@ -35,7 +68,7 @@
 
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">
                         <StackPanel>
-                            <controls:MetricBar Title="GPU utilization" Percent="{Binding Sample.GpuPercent, Mode=OneWay}"/>
+                            <controls:MetricBar Title="GPU utilization (3D)" Percent="{Binding Sample.GpuPercent, Mode=OneWay}"/>
                             <TextBlock Text="{Binding GpuNote}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
@@ -46,52 +79,16 @@
                             <TextBlock Text="{Binding VramDetailText}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
-
-                    <!-- Running process -->
-                    <Border Style="{StaticResource CardHoverable}" Width="676" Margin="0,0,14,14">
-                        <StackPanel>
-                            <TextBlock Text="Running game process" Style="{StaticResource CardTitle}" Margin="0,0,0,10"/>
-                            <TextBlock Text="{Binding RunningProcessText}" Style="{StaticResource AppText}"
-                                       TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding SelectedGame.ExecutablePath}" Style="{StaticResource Caption}"
-                                       Margin="0,8,0,0" TextTrimming="CharacterEllipsis"
-                                       ToolTip="{Binding SelectedGame.ExecutablePath}"
-                                       Visibility="{Binding SelectedGame, Converter={StaticResource NullToCollapsed}}"/>
-                            <TextBlock Text="No game selected - pick one in the Game Library." Style="{StaticResource Caption}"
-                                       Margin="0,8,0,0"
-                                       Visibility="{Binding SelectedGame, Converter={StaticResource NullToVisible}}"/>
-                        </StackPanel>
-                    </Border>
                 </WrapPanel>
 
-                <!-- Profile section -->
-                <Border Style="{StaticResource Card}" Margin="0,8,0,0" Padding="20">
+                <!-- Benchmark -->
+                <Border Style="{StaticResource Card}" Margin="0,8,0,14" Padding="20">
                     <StackPanel>
-                        <Grid Margin="0,0,0,4">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Performance profile" Style="{StaticResource H2}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="5" Padding="7,2"
-                                        Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="DEFINITIONS ONLY" Style="{StaticResource BadgeText}"
-                                               Foreground="{StaticResource AccentBrush}"/>
-                                </Border>
-                            </StackPanel>
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveProfileCommand}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <TextBlock Text="Save selection"/>
-                            </Button>
-                        </Grid>
-                        <Border Background="#20FACC15" CornerRadius="8" Padding="12,8" Margin="0,8,0,14">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource Icon.Warning}" Width="14" Height="14" Stretch="Uniform"
-                                      Stroke="{StaticResource WarnBrush}" StrokeThickness="1.5"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                                <TextBlock Style="{StaticResource AppTextSecondary}" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="900"
-                                           Text="v0.1: profiles are definitions and saved configuration only. Nothing is applied to your system - no services are touched, no hidden settings are modified."/>
-                            </StackPanel>
-                        </Border>
+                        <TextBlock Text="Benchmark" Style="{StaticResource H2}" Margin="0,0,0,4"/>
+                        <TextBlock Text="Measures real frame times with PresentMon (Intel, MIT, external tool configured in Settings), system metrics every second, skips the warm-up period, and reports REAL and DISPLAY FPS separately."
+                                   Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap"/>
 
-                        <ItemsControl ItemsSource="{Binding Profiles}">
+                        <ItemsControl ItemsSource="{Binding BenchmarkProfiles}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <WrapPanel/>
@@ -104,39 +101,119 @@
                                             BorderBrush="{StaticResource StrokeSoftBrush}">
                                         <Border.InputBindings>
                                             <MouseBinding Gesture="LeftClick"
-                                                          Command="{Binding DataContext.SelectProfileCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                          Command="{Binding DataContext.SelectBenchmarkCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                           CommandParameter="{Binding}"/>
                                         </Border.InputBindings>
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="9" Height="9" VerticalAlignment="Center">
-                                                    <Ellipse.Style>
-                                                        <Style TargetType="Ellipse">
-                                                            <Setter Property="Fill" Value="Transparent"/>
-                                                            <Setter Property="Stroke" Value="{StaticResource Text3Brush}"/>
-                                                            <Setter Property="StrokeThickness" Value="1.4"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Selected}" Value="True">
-                                                                    <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
-                                                                    <Setter Property="Stroke" Value="{StaticResource AccentBrush}"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Ellipse.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="9" Height="9" VerticalAlignment="Center">
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Setter Property="Fill" Value="Transparent"/>
+                                                        <Setter Property="Stroke" Value="{StaticResource Text3Brush}"/>
+                                                        <Setter Property="StrokeThickness" Value="1.4"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Selected}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource AccentBrush}"/>
+                                                                <Setter Property="Stroke" Value="{StaticResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
                                                 </Ellipse>
-                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource H3}" Margin="10,0,0,0"
-                                                           VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,8,0,0"
-                                                       TextWrapping="Wrap"/>
+                                                <StackPanel Margin="10,0,0,0">
+                                                    <TextBlock Text="{Binding DisplayName}" Style="{StaticResource H3}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}"/>
+                                                </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="{Binding SaveStateText}" Style="{StaticResource AppTextSecondary}"
-                                   Visibility="{Binding SaveStateText, Converter={StaticResource StringNotEmptyToVis}}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding StartBenchmarkCommand}">
+                                <TextBlock Text="START BENCHMARK"/>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding StopBenchmarkCommand}" Margin="12,0,0,0">
+                                <TextBlock Text="STOP"/>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding SaveResultCommand}" Margin="12,0,0,0">
+                                <TextBlock Text="SAVE RESULT"/>
+                            </Button>
+                        </StackPanel>
+
+                        <ProgressBar Style="{StaticResource AppProgressBar}" Minimum="0" Maximum="100"
+                                     Value="{Binding BenchmarkPercent, Mode=OneWay}" Height="6" Margin="0,14,0,0"/>
+                        <TextBlock Text="{Binding BenchmarkStateText}" Style="{StaticResource AppText}" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding BenchmarkPhaseText}" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Last result -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="20"
+                        Visibility="{Binding LastResultSummary, Converter={StaticResource StringNotEmptyToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Last result" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding LastResultSummary}" Style="{StaticResource AppTextSecondary}" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="REAL FPS avg" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding LastResultRealFps}" FontSize="26" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="1% low" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding LastResultOnePercentLow}" FontSize="26" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="DISPLAY FPS avg" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding LastResultDisplayFps}" FontSize="26" FontWeight="SemiBold"
+                                           Foreground="{StaticResource InfoBrush}"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding LastResultFrameDetail}" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding LastResultEvents}" Style="{StaticResource Caption}"
+                                   Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource WarnBrush}"
+                                   Visibility="{Binding LastResultEvents, Converter={StaticResource StringNotEmptyToVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- History / compare -->
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="Saved results (compare)" Style="{StaticResource H2}" Margin="0,0,0,10"/>
+                        <ItemsControl ItemsSource="{Binding History}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource Bg2Brush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="160"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="90"/>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="130"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Stamp}" Style="{StaticResource Caption}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Profile}" Style="{StaticResource AppTextSecondary}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding RealFps}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding OnePercentLow}" Style="{StaticResource AppTextSecondary}"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding DisplayFps}" Style="{StaticResource AppTextSecondary}"/>
+                                            <TextBlock Grid.Column="5" Text="{Binding FrameCapture}" Style="{StaticResource Caption}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Columns: real FPS | 1% low | display FPS | capture source. Reports are stored as JSON + HTML under the MANJAR data folder."
+                                   Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
 

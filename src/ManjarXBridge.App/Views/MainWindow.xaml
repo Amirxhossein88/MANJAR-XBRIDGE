@@ -155,6 +155,15 @@
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
             <views:DashboardPage/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GtaSetupViewModel}">
+            <views:GtaSetupPage/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RuntimeViewModel}">
+            <views:RuntimePage/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GraphicsViewModel}">
+            <views:GraphicsPage/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
             <views:LibraryPage/>
         </DataTemplate>

@@ -1,37 +1,60 @@
-# Known limitations (v0.1.1)
+# Known limitations (v0.2.0)
 
-This list exists so the launcher never lies to you. Every item here is planned work, not a hidden failure.
+Honest, current as of v0.2.0. MANJAR XBRIDGE never hides these behind fake UI.
 
-## Compatibility & rendering
+## Hardware support
 
-- **No compatibility or rendering engine is implemented yet.** The Compatibility page shows the real interfaces and statuses; no provider claims `Available` unless an engine folder is genuinely detected on disk.
-- The FSR upscaler provider reports `Not Installed` by design — no FSR runtime ships with this release. Dropping a supported runtime under `engines\fsr` flips the status to `Available` (availability check only; v0.1 does not drive games through it).
-- Xbox compatibility runtimes, shader translation, mesh shader emulation (AMD Polaris), frame generation and low-end rendering paths are roadmap items (see `docs/COMPATIBILITY-ROADMAP.md`).
+- The rx580 runtime line is built and tested upstream on **one PC**: RX 580 8 GB,
+  i5-9600K, 32 GB RAM, Windows 10. Other GPUs (even other Polaris cards) are
+  recognized by MANJAR but are untested territory - the compatibility page says
+  exactly that.
+- GPU temperature is **Not available** on AMD Polaris in v0.2: there is no safe
+  generic source (AMD ADLX/ADL SDKs are not queried). It is never estimated.
+- DirectX feature levels are reported from a documented static capability table
+  for GCN4 (Polaris), not from a live D3D12 query. The table states Polaris has
+  NO hardware mesh shaders - that is why the external runtime exists.
+- The "GPU Engine" / "GPU Adapter Memory" counters do not exist on Windows
+  versions without GPU monitoring; on such systems GPU/VRAM show "Not available"
+  with the reason logged.
 
-## Performance
+## Memory (16 GB configuration)
 
-- Performance profiles (Low-End / Balanced / Performance / Custom) are **definitions and saved configuration only**. They do not change Windows settings, services, drivers or game behavior.
-- GPU utilization and VRAM usage rely on the Windows `GPU Engine` / `GPU Adapter Memory` performance counters. On systems where these are missing (or when no app is using the GPU) the values show `Not available` instead of a fabricated number.
-- GPU utilization is an aggregate of per-engine counters capped at 100% — it is approximate by nature, and the UI says so.
+- The upstream runtime documents **20-23 GB RAM use** and recommends **32 GB**.
+  16 GB systems are experimental: expect paging, stutters, and possible
+  failures even with the recommended page file.
+- MANJAR monitors and warns but never changes page file settings, never
+  terminates applications, and never disables Windows features.
+- The runtime's own memory watchdog (when present) is the authority during
+  play; MANJAR deliberately implements no competing watchdog.
 
-## Hardware detection
+## Runtime integration
 
-- WMI `Win32_VideoController.AdapterRAM` is a 32-bit value; large cards can report capped sizes. The launcher prefers the registry QWORD fallback and marks such values with `Low` confidence.
-- Driver date parsing depends on drivers exposing a standard WMI datetime; some exotic drivers report nothing (shown as `Unknown`).
-- Multiple GPUs are supported and listed; "the GPU" in the UI means the first enumerated adapter.
-- CPU utilization needs the classic `Processor` performance counter; exotic system monitoring configurations can make it unavailable.
+- Old Wolf is an external GPL program: MANJAR does not bundle, patch, inject or
+  automate it. Prepare/Play happen inside the official launcher.
+- Settings shown in MANJAR are **stored configuration**; the user applies the
+  same values inside Old Wolf. MANJAR does not write Old Wolf's files because
+  their on-disk format is not a documented stable interface.
+- Frame generation controls appear only when the installed runtime version is
+  v0.3.1+ (per upstream release notes) and remain experimental with an explicit
+  confirmation.
+- SHA-256 verification depends on upstream publishing digests; a release
+  without a digest cannot be installed through MANJAR (download manually).
 
-## Launcher
+## Benchmark
 
-- The launcher starts executables registered by the user. It does not download games, patch binaries, bypass DRM, or interact with anti-cheat systems.
-- Games started through other means (Steam, Epic, shortcuts) are only detected by executable path when they match a registered game's path.
-- UWP/Store games (`.appx` targets) are not supported by the file-based launcher yet.
-
-## UI
-
-- Window chrome is custom-drawn; on Windows 10 corners are square (Windows 11 rounds them natively).
-- Themes and accents are the v0.1 preset set; there is no custom color editor yet.
+- Frame-time capture requires PresentMon (external, MIT, not bundled) and
+  elevated rights or Performance Log Users membership. Without it, frame
+  metrics are honestly "Not available".
+- PresentMon's exact CSV columns vary by version; MANJAR maps by header name
+  and reports which columns it used. Exotic layouts may map partially.
+- Warm-up skipping uses a fixed configured duration; very slow first loads may
+  need a larger value in Settings.
 
 ## Platform
 
-- Targets .NET Framework 4.8.1 (x64). ARM64 Windows is not a supported target in this release.
+- Windows 10 22H2 x64 / Windows 11 x64, .NET Framework 4.8 runtime.
+- No administrator rights required for the launcher itself (PresentMon asks
+  separately with a visible UAC prompt when you enable frame capture).
+- Automated tests cover logic (parsing, verification, advisors, profiles) on
+  CI. Hardware and runtime behaviour is exercised on real machines; no RX 580
+  gameplay performance numbers are claimed by the project.

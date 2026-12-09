@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ManjarXBridge.Core.Detection;
 using ManjarXBridge.Core.Hardware;
+using ManjarXBridge.Core.Helpers;
 using ManjarXBridge.Logging;
 using Microsoft.Win32;
 
@@ -102,7 +103,7 @@ namespace ManjarXBridge.Hardware
         {
             snapshot.Gpus.Clear();
             var rows = SafeQuery(
-                "SELECT Name, AdapterCompatibility, DriverVersion, DriverDate, AdapterRAM, Status FROM Win32_VideoController", snapshot);
+                "SELECT Name, AdapterCompatibility, DriverVersion, DriverDate, AdapterRAM, Status, PNPDeviceID FROM Win32_VideoController", snapshot);
 
             if (rows.Count == 0)
             {
@@ -137,6 +138,11 @@ namespace ManjarXBridge.Hardware
                 gpu.Status = status != null
                     ? new DetectedValue<string>(status, "WMI: Win32_VideoController.Status")
                     : DetectedValue<string>.Unknown("WMI: Win32_VideoController.Status");
+
+                var pnpId = AsString(row, "PNPDeviceID");
+                gpu.PnpDeviceId = pnpId != null
+                    ? new DetectedValue<string>(pnpId, "WMI: Win32_VideoController.PNPDeviceID")
+                    : DetectedValue<string>.Unknown("WMI: Win32_VideoController.PNPDeviceID");
 
                 DetectVram(gpu, name);
                 snapshot.Gpus.Add(gpu);
@@ -292,39 +298,52 @@ namespace ManjarXBridge.Hardware
 
         private void DetectMemory(HardwareSnapshot snapshot)
         {
+            // Chain 1: WMI Win32_ComputerSystem (reported RAM, excludes some reserved regions).
             long? total = null;
             var csRows = SafeQuery("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem", snapshot);
             var cs = csRows.FirstOrDefault();
             if (cs != null)
             {
                 total = AsNullableLong(cs, "TotalPhysicalMemory");
-                snapshot.Memory.TotalBytes = total.HasValue
-                    ? new DetectedValue<long>(total.Value, "WMI: Win32_ComputerSystem.TotalPhysicalMemory")
-                    : DetectedValue<long>.Unknown("WMI: Win32_ComputerSystem.TotalPhysicalMemory");
+            }
+
+            // Chain 2: kernel GlobalMemoryStatusEx. Independent of WMI; when WMI failed this
+            // still gives a real, exact value instead of showing "Unknown" (v0.2.0 fix for the
+            // dashboard memory card). When both agree, WMI wins (it is the documented source).
+            var native = NativeMemoryStatus.Read();
+
+            if (total.HasValue)
+            {
+                snapshot.Memory.TotalBytes = new DetectedValue<long>(total.Value, "WMI: Win32_ComputerSystem.TotalPhysicalMemory");
+            }
+            else if (native.IsValid && native.TotalPhysBytes > 0)
+            {
+                snapshot.Memory.TotalBytes = new DetectedValue<long>(native.TotalPhysBytes,
+                    "Kernel: GlobalMemoryStatusEx.ullTotalPhys", ConfidenceLevel.Medium);
             }
             else
             {
                 snapshot.Memory.TotalBytes = DetectedValue<long>.Unknown("WMI: Win32_ComputerSystem.TotalPhysicalMemory");
             }
 
-            long? freeKb = null;
-            var osRows = SafeQuery("SELECT FreePhysicalMemory FROM Win32_OperatingSystem", snapshot);
-            var os = osRows.FirstOrDefault();
-            if (os != null)
+            // Available physical memory: prefer the kernel value (fresher than WMI snapshots).
+            if (native.IsValid && native.AvailPhysBytes > 0)
             {
-                freeKb = AsNullableLong(os, "FreePhysicalMemory");
-                if (freeKb.HasValue)
-                {
-                    snapshot.Memory.AvailableBytes = new DetectedValue<long>(freeKb.Value * 1024L, "WMI: Win32_OperatingSystem.FreePhysicalMemory");
-                }
-                else
-                {
-                    snapshot.Memory.AvailableBytes = DetectedValue<long>.Unknown("WMI: Win32_OperatingSystem.FreePhysicalMemory");
-                }
+                snapshot.Memory.AvailableBytes = new DetectedValue<long>(native.AvailPhysBytes,
+                    "Kernel: GlobalMemoryStatusEx.ullAvailPhys", ConfidenceLevel.Medium);
             }
             else
             {
-                snapshot.Memory.AvailableBytes = DetectedValue<long>.Unknown("WMI: Win32_OperatingSystem.FreePhysicalMemory");
+                long? freeKb = null;
+                var osRows = SafeQuery("SELECT FreePhysicalMemory FROM Win32_OperatingSystem", snapshot);
+                var os = osRows.FirstOrDefault();
+                if (os != null)
+                {
+                    freeKb = AsNullableLong(os, "FreePhysicalMemory");
+                }
+                snapshot.Memory.AvailableBytes = freeKb.HasValue
+                    ? new DetectedValue<long>(freeKb.Value * 1024L, "WMI: Win32_OperatingSystem.FreePhysicalMemory")
+                    : DetectedValue<long>.Unknown("WMI: Win32_OperatingSystem.FreePhysicalMemory");
             }
         }
 

@@ -4,11 +4,16 @@ using System.Windows;
 using ManjarXBridge.App.Services;
 using ManjarXBridge.App.Models;
 using ManjarXBridge.App.ViewModels;
+using ManjarXBridge.Benchmark;
 using ManjarXBridge.Compatibility;
 using ManjarXBridge.Configuration;
 using ManjarXBridge.Core.Hardware;
 using ManjarXBridge.Core.Launcher;
 using ManjarXBridge.GameLauncher;
+using ManjarXBridge.GtaSupport.Gpu;
+using ManjarXBridge.GtaSupport.GtaGame;
+using ManjarXBridge.GtaSupport.Memory;
+using ManjarXBridge.GtaSupport.Runtime;
 using ManjarXBridge.Hardware;
 using ManjarXBridge.Logging;
 
@@ -33,7 +38,14 @@ namespace ManjarXBridge.App.Bootstrap
         public static IDialogService Dialogs { get; private set; }
         public static ThemeService Themes { get; private set; }
 
-        public static string Version => "0.1.1";
+        // v0.2.0: dedicated GTA VI services.
+        public static OldWolfRuntimeProvider OldWolf { get; private set; }
+        public static GtaInstallationService GtaInstallation { get; private set; }
+        public static MemoryStatusService MemoryStatus { get; private set; }
+        public static BenchmarkEngine Benchmark { get; private set; }
+        public static BenchmarkStore BenchmarkStore { get; private set; }
+
+        public static string Version => "0.2.0";
         public static string Slogan => "Your Hardware. Your Games. No Limits.";
 
         public static void Init()
@@ -53,11 +65,31 @@ namespace ManjarXBridge.App.Bootstrap
                 Log,
                 new EngineLocator(() => Settings.Current.Compatibility.EnginesRootPath,
                                   Path.Combine(Settings.DataRoot, "engines")));
+
+            Func<string> enginesRoot = () => !string.IsNullOrWhiteSpace(Settings.Current.Compatibility.EnginesRootPath)
+                ? Settings.Current.Compatibility.EnginesRootPath
+                : Path.Combine(Settings.DataRoot, "engines");
+
+            OldWolf = new OldWolfRuntimeProvider(Log, enginesRoot)
+            {
+                CustomInstallDirectory = string.IsNullOrWhiteSpace(Settings.Current.Gta.RuntimeInstallPath)
+                    ? null
+                    : Settings.Current.Gta.RuntimeInstallPath
+            };
+            GtaInstallation = new GtaInstallationService(Settings, Log);
+            MemoryStatus = new MemoryStatusService(Log, () => Settings.DataRoot);
+
+            Benchmark = new BenchmarkEngine(Log, Metrics);
+            BenchmarkStore = new BenchmarkStore(() => Path.Combine(Settings.DataRoot, "benchmarks"));
+
             SystemState = new SystemStateService(Hardware, Metrics, Log);
             LiveTick = new LiveTickService(Metrics, Launcher, () => Library.SelectedGame);
             Themes = new ThemeService();
             Dialogs = new DialogService();
             Navigation = new NavigationService(CreateViewModel);
+
+            // Per-game monitoring follows the dedicated GTA VI configuration.
+            Metrics.SetGameProcessName(GtaSettings.GameExecutableName.Replace(".exe", ""));
 
             Log.Info("app", "Service hub initialized.");
         }
@@ -67,18 +99,23 @@ namespace ManjarXBridge.App.Bootstrap
             switch (kind)
             {
                 case PageKind.Dashboard: return new DashboardViewModel();
+                case PageKind.GtaSetup: return new GtaSetupViewModel();
+                case PageKind.Runtime: return new RuntimeViewModel();
+                case PageKind.Performance: return new PerformanceViewModel();
+                case PageKind.Graphics: return new GraphicsViewModel();
+                case PageKind.Logs: return new LogsViewModel();
+                case PageKind.Settings: return new SettingsViewModel();
+                // Legacy pages still available (kept for v0.1 compatibility).
                 case PageKind.Library: return new LibraryViewModel();
                 case PageKind.SystemInfo: return new SystemInfoViewModel();
-                case PageKind.Performance: return new PerformanceViewModel();
                 case PageKind.Compatibility: return new CompatibilityViewModel();
-                case PageKind.Settings: return new SettingsViewModel();
-                case PageKind.Logs: return new LogsViewModel();
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
         }
 
         public static void Shutdown()
         {
+            try { Benchmark?.Cancel(); } catch { }
             try { LiveTick?.Stop(); } catch { }
             try { Settings?.Save(Settings.Current); } catch { }
             Log?.Info("app", "MANJAR XBRIDGE shutting down.");

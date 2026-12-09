@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using ManjarXBridge.App.Bootstrap;
 using ManjarXBridge.App.Services;
@@ -6,6 +7,10 @@ using ManjarXBridge.Core.Helpers;
 using ManjarXBridge.Core.Hardware;
 using ManjarXBridge.Core.Launcher;
 using ManjarXBridge.Core.Mvvm;
+using ManjarXBridge.GtaSupport.Gpu;
+using ManjarXBridge.GtaSupport.GtaGame;
+using ManjarXBridge.GtaSupport.Memory;
+using ManjarXBridge.GtaSupport.Runtime;
 
 namespace ManjarXBridge.App.ViewModels
 {
@@ -15,49 +20,29 @@ namespace ManjarXBridge.App.ViewModels
         private bool _isRefreshing;
         private string _lastRefreshText = "Not refreshed yet";
         private string _statusText = "Ready";
-        private Core.Games.GameEntry _selectedGame;
-        private bool _isGameRunning;
-        private double? _liveCpu;
-        private double? _liveRam;
+        private MetricSample _sample;
+        private OldWolfRuntimeReport _runtimeReport;
+        private GtaGameReport _gameReport;
+        private PolarisInfo _polarisInfo;
+        private bool _isLaunching;
 
         public DashboardViewModel()
         {
             RefreshCommand = new AsyncRelayCommand(() => RefreshAsync());
 
-            LaunchCommand = new RelayCommand(() =>
-            {
-                var game = Library.SelectedGame;
-                if (game == null)
-                {
-                    Dialogs.Alert("No game selected", "Add or select a game in the Game Library first.");
-                    return;
-                }
-                var outcome = Launcher.Launch(game);
-                if (!outcome.Success)
-                {
-                    Dialogs.Alert(outcome.ErrorTitle, outcome.ErrorMessage);
-                }
-            }, () => Library.SelectedGame != null && !IsGameRunning);
+            LaunchCommand = new RelayCommand(() => LaunchGta(), () => !_isLaunching);
 
-            SystemState.SnapshotUpdated += snap => { Snapshot = snap; StatusText = "System ready"; };
-            LiveTick.MetricsSampled += sample =>
+            SystemState.SnapshotUpdated += snap =>
             {
-                LiveCpu = sample.CpuPercent;
-                LiveRam = sample.RamUsedPercent;
+                Snapshot = snap;
+                StatusText = "System ready";
+                RecomputeCompatibility();
             };
-            LiveTick.GameStatusSampled += status => IsGameRunning = status.IsRunning;
-            Library.LibraryChanged += () =>
-            {
-                SelectedGame = Library.SelectedGame;
-                Raise(nameof(HasSelectedGame));
-                ((RelayCommand)LaunchCommand).RaiseCanExecuteChanged();
-            };
+            LiveTick.MetricsSampled += sample => Sample = sample;
         }
 
         private static SystemStateService SystemState => ServiceHub.SystemState;
         private static LiveTickService LiveTick => ServiceHub.LiveTick;
-        private static GameLibraryService Library => ServiceHub.Library;
-        private static IGameLaunchService Launcher => ServiceHub.Launcher;
         private static IDialogService Dialogs => ServiceHub.Dialogs;
 
         public AsyncRelayCommand RefreshCommand { get; }
@@ -70,25 +55,242 @@ namespace ManjarXBridge.App.ViewModels
             {
                 if (Set(ref _snapshot, value))
                 {
-                    Raise(nameof(CapturedText));
-                    Raise(nameof(DetectionMsText));
-                    Raise(nameof(HasGpu));
-                    Raise(nameof(PrimaryGpu));
+                    Raise(nameof(GpuNameText));
+                    Raise(nameof(CpuNameText));
+                    Raise(nameof(VramText));
+                    Raise(nameof(DriverText));
+                    Raise(nameof(RamTotalText));
+                    Raise(nameof(OsText));
                     Raise(nameof(HasWarnings));
                     Raise(nameof(WarningCountText));
+                    Raise(nameof(CapturedText));
                 }
             }
         }
 
-        public bool IsRefreshing
+        public MetricSample Sample
         {
-            get => _isRefreshing;
+            get => _sample;
             private set
             {
-                if (Set(ref _isRefreshing, value))
+                if (Set(ref _sample, value))
                 {
-                    ((AsyncRelayCommand)RefreshCommand).RaiseCanExecuteChanged();
+                    Raise(nameof(RamAvailableText));
+                    Raise(nameof(CommitText));
+                    Raise(nameof(RealFpsText));
+                    Raise(nameof(DisplayFpsText));
+                    Raise(nameof(GpuUtilText));
+                    Raise(nameof(VramUsedText));
+                    Raise(nameof(LiveCpuText));
+                    Raise(nameof(LiveRamText));
                 }
+            }
+        }
+
+        public OldWolfRuntimeReport RuntimeReport
+        {
+            get => _runtimeReport;
+            private set
+            {
+                if (Set(ref _runtimeReport, value))
+                {
+                    Raise(nameof(RuntimeStatusText));
+                    Raise(nameof(RuntimeVersionText));
+                    Raise(nameof(LaunchReadinessText));
+                }
+            }
+        }
+
+        public GtaGameReport GameReport
+        {
+            get => _gameReport;
+            private set
+            {
+                if (Set(ref _gameReport, value))
+                {
+                    Raise(nameof(GameStatusText));
+                    Raise(nameof(GameFolderText));
+                    Raise(nameof(LaunchReadinessText));
+                }
+            }
+        }
+
+        public PolarisInfo PolarisInfo
+        {
+            get => _polarisInfo;
+            private set
+            {
+                if (Set(ref _polarisInfo, value))
+                {
+                    Raise(nameof(CompatibilityStatusText));
+                    Raise(nameof(LaunchReadinessText));
+                }
+            }
+        }
+
+        // ---------- display values ----------
+
+        public string GpuNameText => Snapshot != null && Snapshot.Gpus.Count > 0
+            ? Snapshot.Gpus[0].Name.Display
+            : "Unknown";
+        public string CpuNameText => Snapshot?.Cpu?.Name?.Display ?? "Unknown";
+        public string VramText => Snapshot != null && Snapshot.Gpus.Count > 0
+            ? Snapshot.Gpus[0].VramBytes.Display
+            : "Unknown";
+        public string DriverText => Snapshot != null && Snapshot.Gpus.Count > 0
+            ? Snapshot.Gpus[0].DriverVersion.Display
+            : "Unknown";
+        public string OsText => Snapshot?.Os?.Edition?.Display ?? "Unknown";
+
+        public string RamTotalText => Snapshot?.Memory?.TotalBytes?.Display ?? "Unknown";
+
+        public string RamAvailableText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample != null && sample.RamAvailableBytes.HasValue)
+                {
+                    return ByteFormatter.FormatBytes(sample.RamAvailableBytes.Value);
+                }
+                if (Snapshot?.Memory?.AvailableBytes != null && Snapshot.Memory.AvailableBytes.HasValue)
+                {
+                    return ByteFormatter.FormatBytes(Snapshot.Memory.AvailableBytes.Value);
+                }
+                return "Unknown";
+            }
+        }
+
+        public string CommitText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || !sample.CommitBytes.HasValue || !sample.CommitLimitBytes.HasValue)
+                {
+                    return "Unknown";
+                }
+                return ByteFormatter.FormatBytes(sample.CommitBytes.Value) + " / " +
+                       ByteFormatter.FormatBytes(sample.CommitLimitBytes.Value) + " limit";
+            }
+        }
+
+        public string GpuUtilText => Sample?.GpuPercent.HasValue == true
+            ? Math.Round(Sample.GpuPercent.Value) + "%"
+            : "Not available";
+
+        public string VramUsedText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || !sample.VramCountersAvailable || !sample.VramUsedBytes.HasValue)
+                {
+                    return "Not available";
+                }
+                return ByteFormatter.FormatBytes(sample.VramUsedBytes.Value);
+            }
+        }
+
+        /// <summary>REAL rendered FPS - frames the game actually rendered. Never mixed with display FPS.</summary>
+        public string RealFpsText => Sample?.RealFps.HasValue == true
+            ? Math.Round(Sample.RealFps.Value, 1) + " FPS"
+            : "Not measured";
+
+        /// <summary>DISPLAY FPS - frames presented after frame generation. Separate metric.</summary>
+        public string DisplayFpsText => Sample?.DisplayFps.HasValue == true
+            ? Math.Round(Sample.DisplayFps.Value, 1) + " FPS"
+            : "Not measured";
+
+        public string LiveCpuText => Sample?.CpuPercent.HasValue == true ? Math.Round(Sample.CpuPercent.Value) + "% CPU" : "CPU N/A";
+        public string LiveRamText => Sample?.RamUsedPercent.HasValue == true ? Math.Round(Sample.RamUsedPercent.Value) + "% RAM" : "RAM N/A";
+
+        public string RuntimeStatusText
+        {
+            get
+            {
+                var report = RuntimeReport;
+                if (report == null)
+                {
+                    return "Checking...";
+                }
+                switch (report.Status)
+                {
+                    case OldWolfStatus.Installed:
+                        return "Old Wolf v" + report.DetectedVersion;
+                    case OldWolfStatus.UpdateAvailable:
+                        return "Old Wolf v" + report.DetectedVersion + " (v" + report.LatestUpstreamVersion + " available)";
+                    case OldWolfStatus.InstalledVersionUnknown:
+                        return "Old Wolf installed (version unknown)";
+                    case OldWolfStatus.NotInstalled:
+                        return "Not installed";
+                    default:
+                        return "Update check failed";
+                }
+            }
+        }
+
+        public string RuntimeVersionText => RuntimeReport?.DotNet8DesktopRuntimePresent switch
+        {
+            true => ".NET 8 Desktop Runtime: present",
+            false => ".NET 8 Desktop Runtime: MISSING - install it from Microsoft (free)",
+            null => ".NET 8 Desktop Runtime: unknown"
+        };
+
+        public string GameStatusText
+        {
+            get
+            {
+                var report = GameReport;
+                if (report == null)
+                {
+                    return "Not validated";
+                }
+                if (string.IsNullOrWhiteSpace(report.GameFolder))
+                {
+                    return "No folder selected";
+                }
+                return report.ExecutableFound
+                    ? "game_scarlett_master.exe detected"
+                    : "Executable not found";
+            }
+        }
+
+        public string GameFolderText => string.IsNullOrWhiteSpace(GameReport?.GameFolder)
+            ? "Set your installation folder in GTA VI Setup"
+            : GameReport.GameFolder;
+
+        public string CompatibilityStatusText
+        {
+            get
+            {
+                var info = PolarisInfo;
+                if (info == null)
+                {
+                    return "Not checked";
+                }
+                if (info.IsPolaris)
+                {
+                    return info.Family + " - supported target";
+                }
+                return "Not a recognized Polaris GPU";
+            }
+        }
+
+        public string ProfileText => "Profile: " + ServiceHub.Settings.Current.Gta.SelectedGtaProfile.Replace("rx580-", "").ToUpperInvariant();
+
+        /// <summary>Plain-language launch readiness built only from real checks.</summary>
+        public string LaunchReadinessText
+        {
+            get
+            {
+                var issues = 0;
+                if (RuntimeReport == null || RuntimeReport.Status == OldWolfStatus.NotInstalled) issues++;
+                if (RuntimeReport != null && RuntimeReport.DotNet8DesktopRuntimePresent == false) issues++;
+                if (GameReport == null || !GameReport.ExecutableFound) issues++;
+                return issues == 0
+                    ? "All checks passed - ready to launch via Old Wolf"
+                    : issues + " item(s) need attention before launch";
             }
         }
 
@@ -104,107 +306,69 @@ namespace ManjarXBridge.App.ViewModels
             private set => Set(ref _statusText, value);
         }
 
-        public Core.Games.GameEntry SelectedGame
-        {
-            get => _selectedGame;
-            private set => Set(ref _selectedGame, value);
-        }
-
-        public bool HasSelectedGame => SelectedGame != null;
-
-        public bool IsGameRunning
-        {
-            get => _isGameRunning;
-            private set
-            {
-                if (Set(ref _isGameRunning, value))
-                {
-                    Raise(nameof(GameStatusText));
-                    ((RelayCommand)LaunchCommand).RaiseCanExecuteChanged();
-                }
-            }
-        }
-
-        public string GameStatusText => IsGameRunning ? "Running" : "Not running";
-
-        public double? LiveCpu
-        {
-            get => _liveCpu;
-            private set
-            {
-                if (Set(ref _liveCpu, value))
-                {
-                    Raise(nameof(LiveCpuText));
-                }
-            }
-        }
-
-        public double? LiveRam
-        {
-            get => _liveRam;
-            private set
-            {
-                if (Set(ref _liveRam, value))
-                {
-                    Raise(nameof(LiveRamText));
-                }
-            }
-        }
-
-        public string LiveCpuText => LiveCpu.HasValue ? Math.Round(LiveCpu.Value) + "% CPU" : "CPU N/A";
-        public string LiveRamText => LiveRam.HasValue ? Math.Round(LiveRam.Value) + "% RAM" : "RAM N/A";
-
         public string CapturedText => Snapshot == null
             ? "-"
             : Snapshot.CapturedUtc.ToLocalTime().ToString("HH:mm:ss");
-        public string DetectionMsText => Snapshot == null ? "-" : Snapshot.DetectionMs + " ms";
-        public bool HasGpu => Snapshot != null && Snapshot.Gpus.Count > 0;
-        public GpuInfo PrimaryGpu => Snapshot != null && Snapshot.Gpus.Count > 0 ? Snapshot.Gpus[0] : null;
+
         public bool HasWarnings => Snapshot != null && Snapshot.Errors.Count > 0;
-        public bool HasNoDrives => Snapshot == null || Snapshot.Drives.Count == 0;
         public string WarningCountText => Snapshot == null ? "" : Snapshot.Errors.Count + " detection warning(s)";
 
-        public string SelectedGameDriveText
-        {
-            get
-            {
-                var game = SelectedGame;
-                if (game == null || string.IsNullOrEmpty(game.DriveLetter))
-                {
-                    return "";
-                }
-                var snapshot = Snapshot;
-                if (snapshot != null)
-                {
-                    foreach (var drive in snapshot.Drives)
-                    {
-                        if (string.Equals(drive.Letter, game.DriveLetter, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return "Free on " + drive.Letter + ": " + ByteFormatter.FormatBytes(drive.FreeBytes);
-                        }
-                    }
-                }
-                return "";
-            }
-        }
+        // ---------- actions ----------
 
         public override async void OnNavigatedTo()
         {
             base.OnNavigatedTo();
-            SelectedGame = Library.SelectedGame;
+            RefreshRuntimeStatus();
+            RefreshGameStatus();
             if (Snapshot == null)
             {
                 await RefreshAsync();
             }
         }
 
+        private void RefreshRuntimeStatus()
+        {
+            try
+            {
+                RuntimeReport = ServiceHub.OldWolf.Detect();
+            }
+            catch (Exception ex)
+            {
+                ServiceHub.Log.Warn("dashboard", "Runtime detection failed.", ex);
+            }
+        }
+
+        private void RefreshGameStatus()
+        {
+            try
+            {
+                GameReport = ServiceHub.GtaInstallation.Validate();
+            }
+            catch (Exception ex)
+            {
+                ServiceHub.Log.Warn("dashboard", "GTA VI validation failed.", ex);
+            }
+        }
+
+        private void RecomputeCompatibility()
+        {
+            var snapshot = Snapshot;
+            var primary = snapshot != null && snapshot.Gpus.Count > 0 ? snapshot.Gpus[0] : null;
+            if (primary != null)
+            {
+                PolarisInfo = PolarisCatalog.Identify(
+                    primary.Name.HasValue ? primary.Name.Value : null,
+                    primary.PnpDeviceId != null && primary.PnpDeviceId.HasValue ? primary.PnpDeviceId.Value : null);
+            }
+        }
+
         private async Task RefreshAsync()
         {
-            if (IsRefreshing)
+            if (_isRefreshing)
             {
                 return;
             }
-            IsRefreshing = true;
+            _isRefreshing = true;
             StatusText = "Detecting hardware...";
             try
             {
@@ -214,11 +378,82 @@ namespace ManjarXBridge.App.ViewModels
                     LastRefreshText = "Updated " + snapshot.CapturedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
                     StatusText = SnapshotHasRealData(snapshot) ? "System ready" : "Detection incomplete (values shown as Unknown)";
                 }
-                Raise(nameof(SelectedGameDriveText));
+                ServiceHub.MemoryStatus.Refresh();
+                RefreshRuntimeStatus();
+                RefreshGameStatus();
+                RecomputeCompatibility();
+                Raise(nameof(ProfileText));
             }
             finally
             {
-                IsRefreshing = false;
+                _isRefreshing = false;
+            }
+        }
+
+        /// <summary>
+        /// Honest external handoff: checks readiness, warns about memory when needed, opens
+        /// Old Wolf and shows the Prepare/Play guidance. MANJAR never clicks inside Old Wolf.
+        /// </summary>
+        private void LaunchGta()
+        {
+            // Refresh everything right before launch so the warnings are current.
+            ServiceHub.MemoryStatus.Refresh();
+            RefreshRuntimeStatus();
+            RefreshGameStatus();
+
+            var report = RuntimeReport;
+            if (report == null || report.Status == OldWolfStatus.NotInstalled)
+            {
+                Dialogs.Alert("Runtime not installed",
+                    "Old Wolf is not installed. Open the Runtime Engine page and install it from the official upstream release first.");
+                return;
+            }
+            if (report.DotNet8DesktopRuntimePresent == false)
+            {
+                Dialogs.Alert(".NET 8 Desktop Runtime missing",
+                    "Old Wolf needs the .NET 8 Desktop Runtime. It is free from Microsoft: https://dotnet.microsoft.com/download/dotnet/8.0\n\n" +
+                    (report.DotNet8Detail ?? ""));
+                return;
+            }
+            if (GameReport == null || !GameReport.ExecutableFound)
+            {
+                Dialogs.Alert("Game not detected",
+                    "MANJAR could not find game_scarlett_master.exe in the configured folder. Open GTA VI Setup and select your authorized installation folder.");
+                return;
+            }
+
+            // Memory advisory (16 GB systems). Warn, offer to continue - never block silently,
+            // never kill anything, never touch the page file.
+            if (ServiceHub.Settings.Current.Gta.WarnOnLowMemoryBeforeLaunch)
+            {
+                var findings = MemoryAdvisor.Evaluate(ServiceHub.MemoryStatus.ReadFresh());
+                if (MemoryAdvisor.HasDanger(findings))
+                {
+                    var dangers = string.Join("\n\n", findings
+                        .Where(f => f.Level == MemoryFinding.LevelDanger)
+                        .Select(f => "- " + f.Title + ": " + f.Detail));
+                    var proceed = ServiceHub.Dialogs.Confirm("Memory warning",
+                        "The memory advisor found blocking problems:\n\n" + dangers +
+                        "\n\nYou can still try to launch. Continue?",
+                        "Launch anyway", true);
+                    if (!proceed)
+                    {
+                        return;
+                    }
+                }
+            }
+
+            if (ServiceHub.OldWolf.OpenLauncher(report.LauncherExePath, out var error))
+            {
+                _isLaunching = false;
+                Raise(nameof(LaunchReadinessText));
+                ServiceHub.Log.Info("launch", "GTA VI handoff: Old Wolf opened.");
+                Dialogs.Alert("Old Wolf opened",
+                    string.Join("\n", OldWolfRuntimeProvider.GetHandoffSteps(GameReport.GameFolder)));
+            }
+            else
+            {
+                Dialogs.Alert("Could not open Old Wolf", error);
             }
         }
 

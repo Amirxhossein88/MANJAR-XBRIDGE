@@ -1,0 +1,115 @@
+<UserControl x:Class="ManjarXBridge.App.Views.Pages.RuntimePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="26,20,26,4">
+            <TextBlock Text="Runtime Engine" Style="{StaticResource H1}"/>
+            <TextBlock Text="Old Wolf - the external runtime launcher (upstream: bymsec/victory-rx580, GPL-3.0-or-later). MANJAR keeps it independent and never bundles it."
+                       Style="{StaticResource AppTextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
+            <StackPanel>
+
+                <!-- Status -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Installation status" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding DetectCommand}" Margin="14,0,0,0">
+                                    <TextBlock Text="Re-detect"/>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckUpdateCommand}" Margin="10,0,0,0">
+                                    <TextBlock Text="Check upstream"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding InstalledVersionText}" Style="{StaticResource AppText}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding StatusLine}" Style="{StaticResource AppTextSecondary}"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding DotNetText}" Style="{StaticResource AppTextSecondary}"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding FrameGenSupportText}" Style="{StaticResource Caption}"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding FsrSupportText}" Style="{StaticResource Caption}"
+                                   Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding InstallDirectoryText}" Style="{StaticResource Caption}"
+                                   Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding InstallDirectoryText}"/>
+                        <TextBlock Text="{Binding LatestUpstreamText}" Style="{StaticResource Caption}"
+                                   Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Install -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Official install / update" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="MANJAR downloads the official OldWolf-rx580-simo.zip from the upstream release, verifies its SHA-256 against the digest published upstream, extracts it safely and preserves the GPL license files. An archive without a verifiable digest is refused."
+                                   Style="{StaticResource Caption}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding InstallCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource Icon.Runtime}" Width="14" Height="14" Stretch="Uniform"
+                                          Fill="White" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Install latest official release"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource DangerButton}" Command="{Binding UninstallCommand}"
+                                    Margin="12,0,0,0"
+                                    Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Uninstall"/>
+                            </Button>
+                        </StackPanel>
+                        <ProgressBar Style="{StaticResource AppProgressBar}" Minimum="0" Maximum="100"
+                                     Value="{Binding InstallPercent, Mode=OneWay}" Height="6"
+                                     Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding InstallHint}" Style="{StaticResource AppTextSecondary}"
+                                   Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding InstallHint, Converter={StaticResource StringNotEmptyToVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Handoff -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Open Old Wolf (external handoff)" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="MANJAR opens the official launcher as an external process. It does not click buttons and does not automate Prepare or Play - you stay in control."
+                                   Style="{StaticResource Caption}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenLauncherCommand}"
+                                Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Icon.Play}" Width="13" Height="13" Stretch="Uniform"
+                                      Fill="White" Margin="0,0,8,0"/>
+                                <TextBlock Text="Open Old Wolf"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="Old Wolf is not installed yet." Style="{StaticResource Caption}"
+                                   Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVisInverted}}"/>
+                        <TextBlock Text="{Binding HandoffText}" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap" FontFamily="Consolas"
+                                   Visibility="{Binding HandoffText, Converter={StaticResource StringNotEmptyToVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- License note -->
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="License and notices" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Old Wolf and the VIctory runtime are licensed GPL-3.0-or-later by their authors (bymsec / Simo / Marvisak and contributors). MANJAR XBRIDGE does not copy, modify or re-license their code and does not ship their binaries. The runtime is downloaded from the official repository and its license files are preserved in the 'licenses' folder of the installation. Read them at:"
+                                   Style="{StaticResource Caption}" Margin="0,8,0,6" TextWrapping="Wrap"/>
+                        <TextBlock Text="https://github.com/bymsec/victory-rx580" Style="{StaticResource Caption}"
+                                   Foreground="{StaticResource AccentBrush}"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

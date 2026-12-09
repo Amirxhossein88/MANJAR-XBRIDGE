@@ -41,4 +41,11 @@
 
     <PathGeometry x:Key="Icon.Close" Figures="M6,6 l12,12 M18,6 l-12,12"/>
 
+    <!-- v0.2.0: dedicated GTA VI pages -->
+    <PathGeometry x:Key="Icon.Setup" Figures="M4,6 h6 l2,2 h8 v10 H4 Z M9,12 a3,3 0 1 0 0.01,0"/>
+
+    <PathGeometry x:Key="Icon.Runtime" Figures="M12,4 a8,8 0 1 0 0.01,0 Z M10,8.5 v7 l6,-3.5 Z"/>
+
+    <PathGeometry x:Key="Icon.Graphics" Figures="M4,5 h16 v11 h-6 l1,4 h-6 l1,-4 H4 Z M8,9 a1.6,1.6 0 1 0 0.01,0 M14,9 h3 M14,12 h3"/>
+
 </ResourceDictionary>

@@ -34,6 +34,9 @@ namespace ManjarXBridge.Core.Hardware
         /// <summary>Optional human-readable explanation of how VRAM was measured.</summary>
         public string VramNote { get; set; }
         public DetectedValue<string> Status { get; set; }
+        /// <summary>PCI plug-and-play device id, e.g. PCI\VEN_1002&amp;DEV_67DF&amp;SUBSYS_... Used for
+        /// GPU architecture identification (Polaris detection).</summary>
+        public DetectedValue<string> PnpDeviceId { get; set; }
 
         public static GpuInfo Unknown(int index) => new GpuInfo
         {
@@ -43,7 +46,8 @@ namespace ManjarXBridge.Core.Hardware
             DriverVersion = DetectedValue<string>.Unknown("WMI: Win32_VideoController"),
             DriverDate = DetectedValue<string>.Unknown("WMI: Win32_VideoController"),
             VramBytes = DetectedValue<long>.Unknown("WMI / Registry fallback"),
-            Status = DetectedValue<string>.Unknown("WMI: Win32_VideoController")
+            Status = DetectedValue<string>.Unknown("WMI: Win32_VideoController"),
+            PnpDeviceId = DetectedValue<string>.Unknown("WMI: Win32_VideoController.PNPDeviceID")
         };
     }
 

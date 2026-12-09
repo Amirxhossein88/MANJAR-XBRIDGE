@@ -92,7 +92,7 @@ jobs:
       - name: Assemble dist folder
         shell: pwsh
         run: |
-          $dist = "dist/ManjarXBridge-v0.1.1-win-x64"
+          $dist = "dist/ManjarXBridge-v0.2.0-win-x64"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
           Copy-Item -Recurse -Force src/ManjarXBridge.App/bin/Release/net481/* $dist/
           Copy-Item README.md $dist/
@@ -100,13 +100,13 @@ jobs:
           Copy-Item docs/* "$dist/docs/" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$dist/examples" | Out-Null
           Copy-Item examples/* "$dist/examples/" -Recurse -Force
-          Compress-Archive -Path $dist -DestinationPath "dist/ManjarXBridge-v0.1.1-win-x64.zip" -Force
+          Compress-Archive -Path $dist -DestinationPath "dist/ManjarXBridge-v0.2.0-win-x64.zip" -Force
           Get-ChildItem $dist | Select-Object Name, Length
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "MANJAR XBRIDGE v0.1.1 - Foundation & Launcher Core"
-          body_path: docs/RELEASE-NOTES-v0.1.1.md
-          files: dist/ManjarXBridge-v0.1.1-win-x64.zip
+          name: "MANJAR XBRIDGE v0.2.0 - GTA VI Runtime Integration & Performance Engine"
+          body_path: docs/RELEASE-NOTES-v0.2.0.md
+          files: dist/ManjarXBridge-v0.2.0-win-x64.zip
           fail_on_unmatched_files: true

@@ -63,6 +63,7 @@ namespace ManjarXBridge.App.ViewModels
                     ServiceHub.Log.Warn("logs", "Could not open log folder.", ex);
                 }
             });
+            ExportDiagnosticsCommand = new Core.Mvvm.RelayCommand(ExportDiagnostics);
 
             ServiceHub.Log.Emitted += OnEmitted;
 
@@ -78,7 +79,77 @@ namespace ManjarXBridge.App.ViewModels
         public Core.Mvvm.RelayCommand RefreshCommand { get; }
         public Core.Mvvm.RelayCommand ClearCommand { get; }
         public Core.Mvvm.RelayCommand OpenFolderCommand { get; }
+        public Core.Mvvm.RelayCommand ExportDiagnosticsCommand { get; }
         public Core.Mvvm.RelayCommand SetLevelCommand { get; }
+
+        /// <summary>
+        /// Builds a diagnostic report from real data (hardware, runtime, game detection,
+        /// memory, recent errors) and writes it as JSON where the user chooses. Contains
+        /// no game assets, no personal files and no credentials (logging redacts tokens).
+        /// </summary>
+        private void ExportDiagnostics()
+        {
+            try
+            {
+                var path = ServiceHub.Dialogs.SaveFile("Export diagnostics report",
+                    "JSON reports (*.json)|*.json",
+                    "manjar-diagnostics-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".json");
+                if (string.IsNullOrWhiteSpace(path))
+                {
+                    return;
+                }
+
+                var collector = new ManjarXBridge.GtaSupport.Diagnostics.DiagnosticsCollector(ServiceHub.Log);
+                var hardware = ServiceHub.SystemState.LatestSnapshot;
+                var runtime = ServiceHub.OldWolf.Detect();
+                var game = ServiceHub.GtaInstallation.Validate();
+                var memory = ServiceHub.MemoryStatus.ReadFresh();
+
+                object benchmarkSummary = null;
+                var lastBenchmark = ServiceHub.BenchmarkStore.LoadAll()
+                    .OrderByDescending(r => r.FinishedUtc)
+                    .FirstOrDefault();
+                if (lastBenchmark != null)
+                {
+                    benchmarkSummary = new
+                    {
+                        lastBenchmark.ProfileId,
+                        lastBenchmark.FinishedUtc,
+                        lastBenchmark.FrameCaptureAvailable,
+                        RealAvgFps = lastBenchmark.RealFrames?.AverageFps,
+                        DisplayAvgFps = lastBenchmark.DisplayFrames?.AverageFps
+                    };
+                }
+
+                var report = collector.Build(
+                    ServiceHub.Version,
+                    hardware,
+                    runtime,
+                    game,
+                    memory,
+                    new
+                    {
+                        ServiceHub.Settings.Current.Gta.SelectedGtaProfile,
+                        GraphicsProfiles = ServiceHub.Settings.Current.Gta.GraphicsProfiles
+                    },
+                    benchmarkSummary,
+                    ServiceHub.Log.Memory != null
+                        ? ServiceHub.Log.Memory.Snapshot()
+                            .Where(e => e.Level >= LogLevel.Error)
+                            .Select(e => e.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss") + " [" + e.Level + "] " + e.Category + ": " + e.Message)
+                        : null);
+
+                System.IO.File.WriteAllText(path,
+                    Newtonsoft.Json.JsonConvert.SerializeObject(report, Newtonsoft.Json.Formatting.Indented));
+                ServiceHub.Log.Info("logs", "Diagnostics exported to " + path);
+                ServiceHub.Dialogs.Alert("Diagnostics exported", "Report written to:\n" + path);
+            }
+            catch (Exception ex)
+            {
+                ServiceHub.Log.Error("logs", "Diagnostics export failed.", ex);
+                ServiceHub.Dialogs.Alert("Export failed", ex.Message);
+            }
+        }
 
         public ObservableCollection<LogLine> Lines
         {

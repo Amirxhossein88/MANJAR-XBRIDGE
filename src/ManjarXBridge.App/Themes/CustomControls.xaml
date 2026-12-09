@@ -21,6 +21,10 @@
     <conv:InverseBoolConverter x:Key="InverseBool"/>
     <conv:LogLevelToBrushConverter x:Key="LogLevelToBrush"/>
     <conv:AccentNameToBrushConverter x:Key="AccentNameToBrush"/>
+    <conv:RuntimeStatusToToneConverter x:Key="RuntimeStatusToTone"/>
+    <conv:GameStatusToToneConverter x:Key="GameStatusToTone"/>
+    <conv:PolarisStatusToToneConverter x:Key="PolarisStatusToTone"/>
+    <conv:BoolToOpacityConverter x:Key="BoolToOpacity"/>
 
     <!-- StatusChip -->
     <Style TargetType="local:StatusChip">

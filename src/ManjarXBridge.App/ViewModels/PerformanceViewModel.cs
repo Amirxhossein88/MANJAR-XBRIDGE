@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using ManjarXBridge.App.Bootstrap;
+using ManjarXBridge.Benchmark;
 using ManjarXBridge.Core.Helpers;
 using ManjarXBridge.Core.Hardware;
 using ManjarXBridge.Core.Launcher;
@@ -31,14 +32,64 @@ namespace ManjarXBridge.App.ViewModels
         }
     }
 
+    /// <summary>Wrapper for one benchmark scene profile.</summary>
+    public sealed class BenchmarkProfileOptionViewModel : ObservableObject
+    {
+        private bool _selected;
+
+        public BenchmarkProfileOptionViewModel(BenchmarkProfileDefinition definition)
+        {
+            Definition = definition;
+        }
+
+        public BenchmarkProfileDefinition Definition { get; }
+        public string DisplayName => Definition.DisplayName;
+        public string Detail => Definition.OutputResolution + " - warm-up " + Definition.WarmupSeconds + " s, measure " + Definition.DurationSeconds + " s";
+
+        public bool Selected
+        {
+            get => _selected;
+            set => Set(ref _selected, value);
+        }
+    }
+
+    /// <summary>Formatted row of a saved benchmark result (for the compare table).</summary>
+    public sealed class BenchmarkResultRowViewModel
+    {
+        public string Stamp { get; }
+        public string Profile { get; }
+        public string RealFps { get; }
+        public string OnePercentLow { get; }
+        public string DisplayFps { get; }
+        public string FrameCapture { get; }
+
+        public BenchmarkResultRowViewModel(BenchmarkResult result)
+        {
+            Stamp = result.FinishedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+            Profile = result.ProfileDisplayName;
+            RealFps = result.RealFrames?.AverageFps.HasValue == true ? Math.Round(result.RealFrames.AverageFps.Value, 1).ToString() : "N/A";
+            OnePercentLow = result.RealFrames?.OnePercentLowFps.HasValue == true ? Math.Round(result.RealFrames.OnePercentLowFps.Value, 1).ToString() : "N/A";
+            DisplayFps = result.DisplayFrames?.AverageFps.HasValue == true ? Math.Round(result.DisplayFrames.AverageFps.Value, 1).ToString() : "N/A";
+            FrameCapture = result.FrameCaptureAvailable ? "PresentMon" : "no frame capture";
+        }
+    }
+
     public sealed class PerformanceViewModel : ViewModelBase
     {
         private MetricSample _sample;
         private GameProcessStatus _runningStatus;
-        private Core.Games.GameEntry _selectedGame;
         private ObservableCollection<ProfileOptionViewModel> _profiles;
         private PerformanceProfileKind _selectedProfile;
         private string _saveStateText = "";
+
+        private ObservableCollection<BenchmarkProfileOptionViewModel> _benchmarkProfiles;
+        private string _benchmarkStateText = "Idle";
+        private string _benchmarkPhaseText = "";
+        private int _benchmarkPercent;
+        private BenchmarkResult _lastResult;
+        private ObservableCollection<BenchmarkResultRowViewModel> _history =
+            new ObservableCollection<BenchmarkResultRowViewModel>();
+        private bool _isBenchmarkRunning;
 
         public PerformanceViewModel()
         {
@@ -66,18 +117,62 @@ namespace ManjarXBridge.App.ViewModels
                 ServiceHub.Log.Info("performance", "Performance profile selected: " + SelectedProfile);
             });
 
+            BenchmarkProfiles = new ObservableCollection<BenchmarkProfileOptionViewModel>(
+                BenchmarkProfileCatalog.All.Select(p => new BenchmarkProfileOptionViewModel(p)));
+            var selectedBenchmark = ServiceHub.Settings.Current.Benchmark.SelectedBenchmarkProfile;
+            foreach (var option in BenchmarkProfiles)
+            {
+                option.Selected = option.Definition.Id == selectedBenchmark;
+            }
+
+            StartBenchmarkCommand = new RelayCommand(StartBenchmark, () => !_isBenchmarkRunning);
+            StopBenchmarkCommand = new RelayCommand(() => ServiceHub.Benchmark.Cancel(), () => _isBenchmarkRunning);
+            SaveResultCommand = new RelayCommand(SaveResult, () => _lastResult != null && !_isBenchmarkRunning);
+            SelectBenchmarkCommand = new RelayCommand(o =>
+            {
+                var option = o as BenchmarkProfileOptionViewModel;
+                if (option == null)
+                {
+                    return;
+                }
+                foreach (var candidate in BenchmarkProfiles)
+                {
+                    candidate.Selected = candidate == option;
+                }
+                ServiceHub.Settings.Current.Benchmark.SelectedBenchmarkProfile = option.Definition.Id;
+                ServiceHub.Settings.Save(ServiceHub.Settings.Current);
+            });
+
             ServiceHub.LiveTick.MetricsSampled += sample => Sample = sample;
             ServiceHub.LiveTick.GameStatusSampled += status => RunningStatus = status;
-            ServiceHub.Library.LibraryChanged += () => SelectedGame = ServiceHub.Library.SelectedGame;
+            ServiceHub.Benchmark.Progress += OnBenchmarkProgress;
+            ServiceHub.Benchmark.Finished += OnBenchmarkFinished;
+            ServiceHub.Benchmark.LiveSample += sample => Sample = sample;
         }
 
         public RelayCommand SelectProfileCommand { get; }
         public RelayCommand SaveProfileCommand { get; }
+        public RelayCommand SelectBenchmarkCommand { get; }
+        public RelayCommand StartBenchmarkCommand { get; }
+        public RelayCommand StopBenchmarkCommand { get; }
+        public RelayCommand SaveResultCommand { get; }
 
         public MetricSample Sample
         {
             get => _sample;
-            private set => Set(ref _sample, value);
+            private set
+            {
+                if (Set(ref _sample, value))
+                {
+                    Raise(nameof(GpuNote));
+                    Raise(nameof(VramDetailText));
+                    Raise(nameof(RamDetailText));
+                    Raise(nameof(CommitDetailText));
+                    Raise(nameof(RealFpsText));
+                    Raise(nameof(DisplayFpsText));
+                    Raise(nameof(GameProcessText));
+                }
+            }
         }
 
         public GameProcessStatus RunningStatus
@@ -91,12 +186,6 @@ namespace ManjarXBridge.App.ViewModels
                     Raise(nameof(IsGameRunningNow));
                 }
             }
-        }
-
-        public Core.Games.GameEntry SelectedGame
-        {
-            get => _selectedGame;
-            private set => Set(ref _selectedGame, value);
         }
 
         public ObservableCollection<ProfileOptionViewModel> Profiles
@@ -117,15 +206,143 @@ namespace ManjarXBridge.App.ViewModels
             set => Set(ref _saveStateText, value);
         }
 
+        public ObservableCollection<BenchmarkProfileOptionViewModel> BenchmarkProfiles
+        {
+            get => _benchmarkProfiles;
+            private set => Set(ref _benchmarkProfiles, value);
+        }
+
+        public string BenchmarkStateText
+        {
+            get => _benchmarkStateText;
+            private set => Set(ref _benchmarkStateText, value);
+        }
+
+        public string BenchmarkPhaseText
+        {
+            get => _benchmarkPhaseText;
+            private set => Set(ref _benchmarkPhaseText, value);
+        }
+
+        public int BenchmarkPercent
+        {
+            get => _benchmarkPercent;
+            private set => Set(ref _benchmarkPercent, value);
+        }
+
+        public BenchmarkResult LastResult
+        {
+            get => _lastResult;
+            private set
+            {
+                if (Set(ref _lastResult, value))
+                {
+                    Raise(nameof(LastResultSummary));
+                    Raise(nameof(LastResultRealFps));
+                    Raise(nameof(LastResultOnePercentLow));
+                    Raise(nameof(LastResultDisplayFps));
+                    Raise(nameof(LastResultFrameDetail));
+                    Raise(nameof(LastResultEvents));
+                }
+            }
+        }
+
+        public ObservableCollection<BenchmarkResultRowViewModel> History
+        {
+            get => _history;
+            private set => Set(ref _history, value);
+        }
+
+        public bool IsBenchmarkRunning
+        {
+            get => _isBenchmarkRunning;
+            private set
+            {
+                if (Set(ref _isBenchmarkRunning, value))
+                {
+                    ((RelayCommand)StartBenchmarkCommand).RaiseCanExecuteChanged();
+                    ((RelayCommand)StopBenchmarkCommand).RaiseCanExecuteChanged();
+                    ((RelayCommand)SaveResultCommand).RaiseCanExecuteChanged();
+                }
+            }
+        }
+
+        // ---------- live metric texts ----------
+
         public string GpuNote
         {
             get
             {
                 if (Sample == null || !Sample.GpuCountersAvailable)
                 {
-                    return "GPU utilization is not available: the Windows \"GPU Engine\" performance counters were not found on this system. The launcher will not invent a value.";
+                    return "GPU utilization is not available right now: no \"GPU Engine\" engtype_3D counters could be read. The launcher will not invent a value. (v0.2.0: 3D-engine instances are now aggregated correctly and refresh automatically.)";
                 }
-                return "GPU utilization aggregated from Windows GPU Engine performance counters (approximate, capped at 100%).";
+                return "GPU utilization aggregated from Windows \"GPU Engine\" engtype_3D counters (all processes, capped at 100%).";
+            }
+        }
+
+        public string VramDetailText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || !sample.VramCountersAvailable || !sample.VramUsedBytes.HasValue)
+                {
+                    return "VRAM usage is not available right now: no adapter-level \"GPU Adapter Memory\" counters could be read. The launcher will not invent a value.";
+                }
+                return ByteFormatter.FormatBytes(sample.VramUsedBytes.Value) + " dedicated VRAM in use (adapter-level counters).";
+            }
+        }
+
+        public string RamDetailText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || !sample.RamUsedBytes.HasValue || !sample.RamTotalBytes.HasValue)
+                {
+                    return "Unknown";
+                }
+                return ByteFormatter.FormatBytes(sample.RamUsedBytes.Value) + " / " +
+                       ByteFormatter.FormatBytes(sample.RamTotalBytes.Value) +
+                       (sample.RamAvailableBytes.HasValue ? "  |  " + ByteFormatter.FormatBytes(sample.RamAvailableBytes.Value) + " free" : "");
+            }
+        }
+
+        public string CommitDetailText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || !sample.CommitBytes.HasValue || !sample.CommitLimitBytes.HasValue)
+                {
+                    return "Commit charge could not be read.";
+                }
+                return ByteFormatter.FormatBytes(sample.CommitBytes.Value) + " committed / " +
+                       ByteFormatter.FormatBytes(sample.CommitLimitBytes.Value) + " limit (RAM + page files).";
+            }
+        }
+
+        public string RealFpsText => Sample?.RealFps.HasValue == true
+            ? Math.Round(Sample.RealFps.Value, 1) + " FPS"
+            : "Not measured";
+
+        public string DisplayFpsText => Sample?.DisplayFps.HasValue == true
+            ? Math.Round(Sample.DisplayFps.Value, 1) + " FPS"
+            : "Not measured";
+
+        public string GameProcessText
+        {
+            get
+            {
+                var sample = Sample;
+                if (sample == null || (!sample.GameProcessCpuPercent.HasValue && !sample.GameProcessRamBytes.HasValue))
+                {
+                    return "game_scarlett_master.exe is not running (or not yet sampled).";
+                }
+                var cpu = sample.GameProcessCpuPercent.HasValue ? Math.Round(sample.GameProcessCpuPercent.Value, 1) + "% CPU" : "";
+                var ram = sample.GameProcessRamBytes.HasValue ? ByteFormatter.FormatBytes(sample.GameProcessRamBytes.Value) + " private" : "";
+                return string.Join(" | ", new[] { cpu, ram }.Where(s => s.Length > 0));
             }
         }
 
@@ -135,9 +352,7 @@ namespace ManjarXBridge.App.ViewModels
             {
                 if (RunningStatus == null || !RunningStatus.IsRunning)
                 {
-                    return SelectedGame == null
-                        ? "No game selected."
-                        : SelectedGame.Name + " is not running.";
+                    return "The GTA VI executable is not running.";
                 }
                 var uptime = "";
                 if (RunningStatus.StartTimeUtc.HasValue)
@@ -151,40 +366,117 @@ namespace ManjarXBridge.App.ViewModels
 
         public bool IsGameRunningNow => RunningStatus != null && RunningStatus.IsRunning;
 
-        public string RamDetailText
-        {
-            get
-            {
-                var sample = Sample;
-                if (sample == null || !sample.RamUsedBytes.HasValue || !sample.RamTotalBytes.HasValue)
-                {
-                    return "Unknown";
-                }
-                return ByteFormatter.FormatBytes(sample.RamUsedBytes.Value) + " / " + ByteFormatter.FormatBytes(sample.RamTotalBytes.Value);
-            }
-        }
+        // ---------- benchmark ----------
 
-        public string VramDetailText
-        {
-            get
-            {
-                var sample = Sample;
-                if (sample == null || !sample.VramCountersAvailable)
-                {
-                    return "VRAM usage reporting needs the Windows \"GPU Adapter Memory\" counters; they were not found.";
-                }
-                if (!sample.VramUsedBytes.HasValue)
-                {
-                    return "No dedicated VRAM usage reported right now.";
-                }
-                return ByteFormatter.FormatBytes(sample.VramUsedBytes.Value) + " dedicated (total size not exposed by these counters).";
-            }
-        }
+        public string LastResultSummary => LastResult == null
+            ? "No benchmark has been run yet."
+            : LastResult.ProfileDisplayName + " - " + LastResult.FinishedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+
+        public string LastResultRealFps => LastResult?.RealFrames?.AverageFps.HasValue == true
+            ? Math.Round(LastResult.RealFrames.AverageFps.Value, 2).ToString()
+            : "N/A";
+
+        public string LastResultOnePercentLow => LastResult?.RealFrames?.OnePercentLowFps.HasValue == true
+            ? Math.Round(LastResult.RealFrames.OnePercentLowFps.Value, 2).ToString()
+            : "N/A";
+
+        public string LastResultDisplayFps => LastResult?.DisplayFrames?.AverageFps.HasValue == true
+            ? Math.Round(LastResult.DisplayFrames.AverageFps.Value, 2).ToString()
+            : "N/A";
+
+        public string LastResultFrameDetail => LastResult?.FrameCaptureDetail ?? "";
+
+        public string LastResultEvents => LastResult != null && LastResult.Events.Count > 0
+            ? string.Join("\n", LastResult.Events.Select(e => "[" + e.TimestampUtc.ToLocalTime().ToString("HH:mm:ss") + "] " + e.Kind + ": " + e.Detail))
+            : "";
 
         public override void OnNavigatedTo()
         {
             base.OnNavigatedTo();
-            SelectedGame = ServiceHub.Library.SelectedGame;
+            ReloadHistory();
+        }
+
+        private void ReloadHistory()
+        {
+            try
+            {
+                var results = ServiceHub.BenchmarkStore.LoadAll()
+                    .OrderByDescending(r => r.FinishedUtc)
+                    .Take(20)
+                    .Select(r => new BenchmarkResultRowViewModel(r))
+                    .ToList();
+                History = new ObservableCollection<BenchmarkResultRowViewModel>(results);
+            }
+            catch (Exception ex)
+            {
+                ServiceHub.Log.Warn("benchmark", "Loading benchmark history failed.", ex);
+            }
+        }
+
+        private void StartBenchmark()
+        {
+            var option = BenchmarkProfiles.FirstOrDefault(p => p.Selected) ?? BenchmarkProfiles[0];
+            var settings = ServiceHub.Settings.Current.Benchmark;
+            settings.SelectedBenchmarkProfile = option.Definition.Id;
+            ServiceHub.Settings.Save(ServiceHub.Settings.Current);
+
+            var runtimeVersion = ServiceHub.Settings.Current.Gta.InstalledRuntimeVersion;
+            var graphicsProfile = ServiceHub.Settings.Current.Gta.SelectedGtaProfile;
+            var started = ServiceHub.Benchmark.Start(
+                option.Definition,
+                settings.PresentMonPath,
+                settings.ElevatePresentMon,
+                option.Definition.WarmupSeconds,
+                option.Definition.DurationSeconds,
+                graphicsProfile,
+                runtimeVersion);
+            if (started)
+            {
+                IsBenchmarkRunning = true;
+                BenchmarkStateText = "Benchmark running: " + option.Definition.DisplayName;
+                BenchmarkPhaseText = "Starting...";
+                BenchmarkPercent = 0;
+                ServiceHub.Log.Info("benchmark", "Benchmark started by user: " + option.Definition.Id);
+            }
+        }
+
+        private void OnBenchmarkProgress(BenchmarkProgress progress)
+        {
+            BenchmarkPhaseText = (progress.Phase == "warmup" ? "Warm-up (ignored in results): " : "Measuring: ") +
+                                 progress.ElapsedSeconds + "s / " + progress.TotalSeconds + "s";
+            BenchmarkPercent = (int)Math.Min(100, progress.ElapsedSeconds * 100.0 / Math.Max(1, progress.TotalSeconds));
+        }
+
+        private void OnBenchmarkFinished(BenchmarkResult result)
+        {
+            LastResult = result;
+            IsBenchmarkRunning = false;
+            BenchmarkStateText = result.FrameCaptureAvailable
+                ? "Finished - measured with PresentMon frame capture."
+                : "Finished - system metrics only (no frame-time capture).";
+            BenchmarkPhaseText = "";
+            BenchmarkPercent = 100;
+            ServiceHub.Log.Info("benchmark", "Benchmark finished: " + result.ProfileId +
+                (result.RealFrames?.AverageFps.HasValue == true ? " real avg " + result.RealFrames.AverageFps.Value : ""));
+            ReloadHistory();
+        }
+
+        private void SaveResult()
+        {
+            if (LastResult == null)
+            {
+                return;
+            }
+            try
+            {
+                var path = ServiceHub.BenchmarkStore.Save(LastResult, out var htmlPath);
+                BenchmarkStateText = "Saved: " + path + " (+" + System.IO.Path.GetFileName(htmlPath) + ")";
+            }
+            catch (Exception ex)
+            {
+                BenchmarkStateText = "Saving failed: " + ex.Message;
+                ServiceHub.Log.Error("benchmark", "Saving benchmark result failed.", ex);
+            }
         }
 
         private void SyncSelection()
