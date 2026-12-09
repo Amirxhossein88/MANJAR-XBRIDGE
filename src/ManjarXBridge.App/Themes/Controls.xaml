@@ -498,11 +498,7 @@
                         </Border>
                         <Border x:Name="root" Background="{StaticResource Bg2Brush}"
                                 BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1"
-                                CornerRadius="{StaticResource Radius.Card}" Padding="20,12" MinWidth="170"
-                                RenderTransformOrigin="0.5,0.5">
-                            <Border.RenderTransform>
-                                <ScaleTransform ScaleX="1" ScaleY="1"/>
-                            </Border.RenderTransform>
+                                CornerRadius="{StaticResource Radius.Card}" Padding="20,12" MinWidth="170">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Data="{Binding Icon}" Width="22" Height="22" Stretch="Uniform"
                                       StrokeThickness="1.7"
@@ -527,30 +523,6 @@
                             <Setter TargetName="root" Property="Background" Value="{StaticResource SurfaceGlassBrush}"/>
                             <Setter Property="Foreground" Value="{StaticResource Text1Brush}"/>
                             <Setter TargetName="glow" Property="Opacity" Value="0.55"/>
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1.06" Duration="{DynamicResource Anim.Focus}"
-                                                         EasingFunction="{StaticResource Ease.Out}"/>
-                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1.06" Duration="{DynamicResource Anim.Focus}"
-                                                         EasingFunction="{StaticResource Ease.Out}"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                                                         To="1" Duration="{DynamicResource Anim.Focus}"
-                                                         EasingFunction="{StaticResource Ease.Out}"/>
-                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                                                         To="1" Duration="{DynamicResource Anim.Focus}"
-                                                         EasingFunction="{StaticResource Ease.Out}"/>
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

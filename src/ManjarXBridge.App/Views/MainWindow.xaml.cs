@@ -44,12 +44,12 @@ namespace ManjarXBridge.App.Views
                 {
                     AnimatePageIn();
                 }
-                else if (e.PropertyName == nameof(MainWindowViewModel.SelectedPage))
-                {
-                    // Carousel movement sound; UI focus follows selection.
-                    ServiceHub.Audio.Play(InterfaceSound.Navigate);
-                }
             };
+
+            // Carousel selection scale animation is driven here (code-driven) so it
+            // honors Motion.Duration (Reduce Motion) - template storyboards cannot
+            // contain DynamicResource durations because WPF freezes template trees.
+            SectionCarousel.SelectionChanged += OnCarouselSelectionChanged;
 
             RestoreWindowBounds();
             StateChanged += (s, e) => UpdateCaptionIcons();
@@ -122,6 +122,47 @@ namespace ManjarXBridge.App.Views
             }
             catch
             {
+            }
+        }
+
+        // ==================== Carousel selection ====================
+
+        private void OnCarouselSelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ServiceHub.Audio.Play(InterfaceSound.Navigate);
+            AnimateCarouselItem(e.RemovedItems, 1.0);
+            AnimateCarouselItem(e.AddedItems, 1.06);
+        }
+
+        private void AnimateCarouselItem(System.Collections.IList items, double scale)
+        {
+            if (items == null) return;
+            foreach (var entry in items)
+            {
+                try
+                {
+                    var container = SectionCarousel.ItemContainerGenerator.ContainerFromItem(entry) as UIElement;
+                    if (container == null) continue;
+
+                    container.RenderTransformOrigin = new Point(0.5, 0.5);
+                    var transform = container.RenderTransform as ScaleTransform;
+                    if (transform == null)
+                    {
+                        transform = new ScaleTransform(1, 1);
+                        container.RenderTransform = transform;
+                    }
+
+                    var dur = Motion.Duration(180);
+                    var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+                    transform.BeginAnimation(ScaleTransform.ScaleXProperty,
+                        new DoubleAnimation(scale, dur) { EasingFunction = ease });
+                    transform.BeginAnimation(ScaleTransform.ScaleYProperty,
+                        new DoubleAnimation(scale, dur) { EasingFunction = ease });
+                }
+                catch
+                {
+                    // Focus animation must never break navigation.
+                }
             }
         }
 
