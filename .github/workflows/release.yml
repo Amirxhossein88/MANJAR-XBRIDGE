@@ -51,6 +51,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
             [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
             [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
+            [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
           }
           "@
           $dialogFound = $false
@@ -62,13 +63,22 @@ jobs:
               $sb = New-Object System.Text.StringBuilder 256
               [WinEnum]::GetClassName($hWnd, $sb, 256) | Out-Null
               $cls = $sb.ToString()
-              Write-Host "window: pid=$pid2 class=$cls"
+              $tb = New-Object System.Text.StringBuilder 256
+              [WinEnum]::GetWindowText($hWnd, $tb, 256) | Out-Null
+              Write-Host "window: pid=$pid2 class=$cls title=$($tb.ToString())"
               if ($cls -eq "#32770") { $script:dialogFound = $true }
             }
             return $true
           }
           [WinEnum]::EnumWindows($cb, [IntPtr]::Zero) | Out-Null
           if ($dialogFound) {
+            # Dump the full launcher log so the startup exception is visible in CI.
+            $log = Join-Path $env:LOCALAPPDATA "ManjarXBridge/logs/launcher.log"
+            if (Test-Path $log) {
+              Write-Host "===== launcher.log (last 120 lines) ====="
+              Get-Content $log -Tail 120 | ForEach-Object { Write-Host $_ }
+              Write-Host "===== end of launcher.log ====="
+            }
             Stop-Process -Id $proc.Id -Force
             throw "Error dialog detected at startup (process alive but showing a dialog). Startup smoke test FAILED."
           }
