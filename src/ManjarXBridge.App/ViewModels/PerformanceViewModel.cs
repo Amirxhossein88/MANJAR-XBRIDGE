@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using ManjarXBridge.App.Bootstrap;
@@ -150,6 +151,86 @@ namespace ManjarXBridge.App.ViewModels
             ServiceHub.Benchmark.LiveSample += sample => Sample = sample;
         }
 
+        // ---------- v0.3.0 live charts (real samples only, bounded history) ----------
+
+        private readonly List<double> _gpuHistory = new List<double>();
+        private readonly List<double> _ramHistory = new List<double>();
+        private readonly List<double> _cpuHistory = new List<double>();
+        private readonly List<double> _frameTimeHistory = new List<double>();
+        private const int MaxHistoryPoints = 90;
+
+        private double[] _gpuSeries = new double[0];
+        private double[] _ramSeries = new double[0];
+        private double[] _cpuSeries = new double[0];
+        private double[] _frameTimeSeries = new double[0];
+
+        /// <summary>GPU utilization history (0-100). Empty until live samples arrive.</summary>
+        public double[] GpuSeries
+        {
+            get => _gpuSeries;
+            private set => Set(ref _gpuSeries, value);
+        }
+
+        /// <summary>RAM usage history (0-100).</summary>
+        public double[] RamSeries
+        {
+            get => _ramSeries;
+            private set => Set(ref _ramSeries, value);
+        }
+
+        /// <summary>CPU utilization history (0-100).</summary>
+        public double[] CpuSeries
+        {
+            get => _cpuSeries;
+            private set => Set(ref _cpuSeries, value);
+        }
+
+        /// <summary>Frame-time history in ms - filled only by a real PresentMon capture.</summary>
+        public double[] FrameTimeSeries
+        {
+            get => _frameTimeSeries;
+            private set => Set(ref _frameTimeSeries, value);
+        }
+
+        public bool HasFrameCapture => FrameTimeSeries.Length > 0;
+
+        public string FrameCaptureStateText => HasFrameCapture
+            ? "Live frame times from the active PresentMon capture."
+            : "No live frame-time capture running - frame metrics are honestly unavailable. Start a benchmark to measure real FPS.";
+
+        private void PushSample(MetricSample sample)
+        {
+            _gpuHistory.Add(sample.GpuCountersAvailable && sample.GpuPercent.HasValue ? Math.Max(0, Math.Min(100, sample.GpuPercent.Value)) : 0);
+            _ramHistory.Add(sample.RamUsedPercent.HasValue ? Math.Max(0, Math.Min(100, sample.RamUsedPercent.Value)) : 0);
+            _cpuHistory.Add(sample.CpuPercent.HasValue ? Math.Max(0, Math.Min(100, sample.CpuPercent.Value)) : 0);
+            TrimHistory(_gpuHistory);
+            TrimHistory(_ramHistory);
+            TrimHistory(_cpuHistory);
+            GpuSeries = _gpuHistory.ToArray();
+            RamSeries = _ramHistory.ToArray();
+            CpuSeries = _cpuHistory.ToArray();
+        }
+
+        private void PushFrameTimes(System.Collections.Generic.IEnumerable<double> frameTimesMs)
+        {
+            _frameTimeHistory.AddRange(frameTimesMs);
+            while (_frameTimeHistory.Count > MaxHistoryPoints)
+            {
+                _frameTimeHistory.RemoveAt(0);
+            }
+            FrameTimeSeries = _frameTimeHistory.ToArray();
+            Raise(nameof(HasFrameCapture));
+            Raise(nameof(FrameCaptureStateText));
+        }
+
+        private static void TrimHistory(List<double> list)
+        {
+            while (list.Count > MaxHistoryPoints)
+            {
+                list.RemoveAt(0);
+            }
+        }
+
         public RelayCommand SelectProfileCommand { get; }
         public RelayCommand SaveProfileCommand { get; }
         public RelayCommand SelectBenchmarkCommand { get; }
@@ -164,6 +245,7 @@ namespace ManjarXBridge.App.ViewModels
             {
                 if (Set(ref _sample, value))
                 {
+                    PushSample(value);
                     Raise(nameof(GpuNote));
                     Raise(nameof(VramDetailText));
                     Raise(nameof(RamDetailText));

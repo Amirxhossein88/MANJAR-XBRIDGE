@@ -7,8 +7,8 @@ namespace ManjarXBridge.Configuration
 {
     public sealed class AppSettings
     {
-        public int SettingsVersion { get; set; } = 2;
-        public string AppVersionAtLastSave { get; set; } = "0.2.0";
+        public int SettingsVersion { get; set; } = 3;
+        public string AppVersionAtLastSave { get; set; } = "0.3.0";
 
         public ThemeSettings Theme { get; set; } = new ThemeSettings();
         public string SelectedGameId { get; set; }
@@ -24,11 +24,57 @@ namespace ManjarXBridge.Configuration
 
         /// <summary>v0.2.0: benchmark configuration.</summary>
         public BenchmarkSettings Benchmark { get; set; } = new BenchmarkSettings();
+
+        /// <summary>v0.3.0: console experience - sound design configuration.</summary>
+        public AudioSettings Audio { get; set; } = new AudioSettings();
+
+        /// <summary>v0.3.0: console experience - motion and controller configuration.</summary>
+        public ExperienceSettings Experience { get; set; } = new ExperienceSettings();
+    }
+
+    /// <summary>
+    /// v0.3.0 audio interaction tokens. All sounds are original WAV files generated
+    /// by the project build tooling (see docs/AUDIO-LICENSING.md); no copyrighted
+    /// PlayStation/Xbox/Steam/GTA audio is used.
+    /// </summary>
+    public sealed class AudioSettings
+    {
+        /// <summary>Master volume 0-100.</summary>
+        public int MasterVolume { get; set; } = 70;
+        /// <summary>Interface sound volume 0-100.</summary>
+        public int InterfaceVolume { get; set; } = 80;
+        /// <summary>Ambient background audio volume 0-100.</summary>
+        public int AmbientVolume { get; set; } = 35;
+        /// <summary>Mutes everything immediately (soft mute, settings are preserved).</summary>
+        public bool MuteAll { get; set; }
+        /// <summary>Enables interface sound effects (focus, select, back, warnings...).</summary>
+        public bool EnableInterfaceSounds { get; set; } = true;
+        /// <summary>Enables the optional ambient background loop (off by default on low-end systems).</summary>
+        public bool EnableAmbientAudio { get; set; }
+    }
+
+    /// <summary>v0.3.0 console experience behaviour.</summary>
+    public sealed class ExperienceSettings
+    {
+        /// <summary>Scales all UI animations down to near-instant motion.</summary>
+        public bool ReduceMotion { get; set; }
+        /// <summary>Reduces visual effects (blurs, looping glows, ambient audio) for low-end systems.</summary>
+        public bool LowEndVisualMode { get; set; }
+        /// <summary>Starts in borderless console (fullscreen) mode.</summary>
+        public bool StartInConsoleMode { get; set; }
+        /// <summary>Initial repeat delay for held controller directions, in milliseconds (120-600).</summary>
+        public int ControllerRepeatDelayMs { get; set; } = 350;
+        /// <summary>Repeat rate for held controller directions, in milliseconds (60-400).</summary>
+        public int ControllerRepeatRateMs { get; set; } = 170;
+        /// <summary>Short rumble on selection when the controller supports vibration.</summary>
+        public bool ControllerVibrationEnabled { get; set; } = true;
+        /// <summary>User-selected hero background image (absolute path). Empty = built-in MANJAR artwork.</summary>
+        public string HeroBackgroundPath { get; set; } = "";
     }
 
     public sealed class ThemeSettings
     {
-        public string WindowTheme { get; set; } = "Obsidian";
+        public string WindowTheme { get; set; } = "Nebula";
         public string Accent { get; set; } = "VioletPulse";
     }
 

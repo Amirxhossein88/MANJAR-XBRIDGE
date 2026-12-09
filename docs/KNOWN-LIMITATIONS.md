@@ -1,6 +1,6 @@
-# Known limitations (v0.2.0)
+# Known limitations (v0.3.0)
 
-Honest, current as of v0.2.0. MANJAR XBRIDGE never hides these behind fake UI.
+Honest, current as of v0.3.0. MANJAR XBRIDGE never hides these behind fake UI.
 
 ## Hardware support
 
@@ -26,6 +26,23 @@ Honest, current as of v0.2.0. MANJAR XBRIDGE never hides these behind fake UI.
   terminates applications, and never disables Windows features.
 - The runtime's own memory watchdog (when present) is the authority during
   play; MANJAR deliberately implements no competing watchdog.
+
+
+## Console experience (v0.3.0)
+
+- Controller support uses the documented XInput API. Physical gamepad behavior has
+  been verified through the pure mapping layer (unit tests) and the documented API
+  surface, but not on a bench of physical controllers - report issues via
+  diagnostics.
+- The UI screenshot matrix in CI covers the runner's default resolution plus
+  fullscreen/windowed captures; the full 720p/1366x768/1080p/1440p matrix is a
+  manual verification item, not a CI claim.
+- Audio output uses the default Windows device through WPF MediaPlayer. Per-device
+  selection and exclusive modes are not offered.
+- The live charts show GPU/RAM histories; frame-time lines appear only from a real
+  PresentMon capture. MANJAR never animates invented values.
+- LARP is offered only to GPUs with hardware mesh shaders and only as information -
+  MANJAR integrates no LARP automation because upstream documents none.
 
 ## Runtime integration
 

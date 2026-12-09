@@ -24,12 +24,14 @@ namespace ManjarXBridge.App
 
                 var settings = ServiceHub.Settings.Current;
                 ServiceHub.Themes.Apply(settings.Theme.WindowTheme, settings.Theme.Accent);
+                ManjarXBridge.App.Services.Motion.Apply(settings.Experience);
 
                 var mainWindow = new MainWindow();
                 MainWindow = mainWindow;
                 mainWindow.Show();
 
                 ServiceHub.LiveTick.Start(2);
+                ServiceHub.Controller.Start();
 
                 if (settings.General.AutoDetectOnStart)
                 {

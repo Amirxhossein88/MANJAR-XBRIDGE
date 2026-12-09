@@ -1,4 +1,4 @@
-# Old Wolf Runtime Integration (v0.2.0)
+# Runtime Integration (v0.3.0)
 
 This document describes exactly how MANJAR XBRIDGE integrates with the external
 **Old Wolf** launcher and the **VIctory**-based rx580 runtime.
@@ -8,6 +8,28 @@ This document describes exactly how MANJAR XBRIDGE integrates with the external
 - Verified upstream release at the time of this writing: **Old Wolf v0.3.4**
   (asset `OldWolf-rx580-simo.zip`, sha256 published in the release notes)
 - Requirement: .NET 8 Desktop Runtime (free from Microsoft), Windows 10/11 x64
+
+
+## Runtime capability selection (v0.3.0)
+
+MANJAR evaluates each runtime against the detected GPU generation using
+`RuntimeCapabilityMatrix` (ManjarXBridge.GtaSupport). Rules come exclusively from
+upstream publications - see **docs/LARP-COMPATIBILITY-RESEARCH.md** for the exact
+quotes and sources (checked 2026-12-09):
+
+- **Old Wolf / VIctory-RX580** on Polaris: experimental, launch allowed; the
+  upstream scope statement ("Tested on AMD Radeon RX 580 8 GB only") is shown.
+- **LarpCity (LARP)** on Polaris, Vega, RDNA 1 and GTX 10-series: **blocked** with
+  the upstream explanation ("they have no mesh shaders, which the game needs") and
+  the compute-fallback status (issue #417 open, no merged PR as of v1.3.0). This
+  prevents the documented black-screen outcome instead of allowing it.
+- **LarpCity** on RDNA 2+/Turing+ GPUs: offered only when the installed build type
+  supports that GPU and OS; never assumed.
+- Unknown GPUs: honest "capability unknown" verdict - never invented.
+
+The verdict is data-driven (`LarpComputeFallbackStatus` is a field, not a hard
+guess), so when upstream ships a real compute-shader fallback, MANJAR can
+re-evaluate without code changes to the gate itself.
 
 ## Independence rules (non-negotiable)
 

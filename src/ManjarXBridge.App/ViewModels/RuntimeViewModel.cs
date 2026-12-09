@@ -1,6 +1,8 @@
 using System;
 using ManjarXBridge.App.Bootstrap;
+using ManjarXBridge.App.Models;
 using ManjarXBridge.Core.Mvvm;
+using ManjarXBridge.GtaSupport.Gpu;
 using ManjarXBridge.GtaSupport.Runtime;
 
 namespace ManjarXBridge.App.ViewModels
@@ -115,6 +117,70 @@ namespace ManjarXBridge.App.ViewModels
 
         public bool CanInstall => !IsBusy;
 
+        // ---------- v0.3.0: genuine runtime capability selection ----------
+
+        private RuntimeCapabilityResult _oldWolfCapability;
+        private RuntimeCapabilityResult _larpCapability;
+
+        /// <summary>Verdict for the installed/selected Old Wolf runtime on this hardware.</summary>
+        public RuntimeCapabilityResult OldWolfCapability
+        {
+            get => _oldWolfCapability;
+            private set
+            {
+                if (Set(ref _oldWolfCapability, value))
+                {
+                    Raise(nameof(OldWolfCapabilityTone));
+                }
+            }
+        }
+
+        /// <summary>Verdict for LARP on this hardware - documented as incompatible on Polaris.</summary>
+        public RuntimeCapabilityResult LarpCapability
+        {
+            get => _larpCapability;
+            private set
+            {
+                if (Set(ref _larpCapability, value))
+                {
+                    Raise(nameof(LarpCapabilityTone));
+                }
+            }
+        }
+
+        public StatusTone OldWolfCapabilityTone => ToneFor(OldWolfCapability);
+        public StatusTone LarpCapabilityTone => ToneFor(LarpCapability);
+
+        private static StatusTone ToneFor(RuntimeCapabilityResult result)
+        {
+            if (result == null) return StatusTone.Neutral;
+            switch (result.Verdict)
+            {
+                case RuntimeVerdict.Supported: return StatusTone.Success;
+                case RuntimeVerdict.Experimental: return StatusTone.Warning;
+                case RuntimeVerdict.Blocked: return StatusTone.Danger;
+                default: return StatusTone.Neutral;
+            }
+        }
+
+        private void RecomputeCapabilities()
+        {
+            var snapshot = ServiceHub.SystemState.LatestSnapshot;
+            var name = snapshot != null && snapshot.Gpus != null && snapshot.Gpus.Count > 0 && snapshot.Gpus[0].Name != null
+                ? snapshot.Gpus[0].Name.Value
+                : null;
+            var pnp = snapshot != null && snapshot.Gpus != null && snapshot.Gpus.Count > 0 && snapshot.Gpus[0].PnpDeviceId != null
+                ? snapshot.Gpus[0].PnpDeviceId.Value
+                : null;
+
+            var polaris = PolarisCatalog.Identify(name, pnp);
+            var generation = RuntimeCapabilityMatrix.ClassifyGpu(polaris.IsPolaris, polaris.NativeMeshShaderSupport, name);
+            var version = Report != null ? Report.DetectedVersion : ServiceHub.Settings.Current.Gta.InstalledRuntimeVersion;
+
+            OldWolfCapability = RuntimeCapabilityMatrix.Evaluate(RuntimeKind.OldWolf, generation, version, true);
+            LarpCapability = RuntimeCapabilityMatrix.Evaluate(RuntimeKind.Larp, generation, null, true);
+        }
+
         public override void OnNavigatedTo()
         {
             base.OnNavigatedTo();
@@ -139,6 +205,7 @@ namespace ManjarXBridge.App.ViewModels
                 StatusLine = "Detection failed: " + ex.Message;
                 ServiceHub.Log.Warn("runtime", "Old Wolf detection failed.", ex);
             }
+            RecomputeCapabilities();
         }
 
         private void CheckUpdate()

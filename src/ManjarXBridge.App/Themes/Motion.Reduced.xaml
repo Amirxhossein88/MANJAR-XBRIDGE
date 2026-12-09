@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- NEBULA PULSE motion tokens (Reduce Motion). Same keys as Motion.Normal.xaml
+         but near-instant, so accessibility needs and low-end systems get a calm,
+         responsive interface without any animated flourish. -->
+
+    <Duration x:Key="Anim.Instant">0:0:0.01</Duration>
+    <Duration x:Key="Anim.Fast">0:0:0.01</Duration>
+    <Duration x:Key="Anim.Focus">0:0:0.02</Duration>
+    <Duration x:Key="Anim.Page">0:0:0.02</Duration>
+    <Duration x:Key="Anim.Overlay">0:0:0.02</Duration>
+    <Duration x:Key="Anim.Slow">0:0:0.03</Duration>
+
+</ResourceDictionary>

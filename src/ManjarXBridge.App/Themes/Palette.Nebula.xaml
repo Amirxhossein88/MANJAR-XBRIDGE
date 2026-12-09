@@ -1,18 +1,19 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Palette: Nebula - charcoal with a violet cast -->
+    <!-- Palette: NEBULA PULSE (default) - deep black and charcoal with rich violet
+         and electric purple accents, subtle cyan highlights, atmospheric depth. -->
 
-    <Color x:Key="Bg0Color">#0B0913</Color>
-    <Color x:Key="Bg1Color">#110E1C</Color>
-    <Color x:Key="Bg2Color">#171227</Color>
-    <Color x:Key="Bg3Color">#1F1933</Color>
-    <Color x:Key="ElevatedColor">#271F40</Color>
-    <Color x:Key="StrokeColor">#2C2445</Color>
-    <Color x:Key="StrokeSoftColor">#241D3A</Color>
-    <Color x:Key="Text1Color">#F6F4FC</Color>
-    <Color x:Key="Text2Color">#A9A3CA</Color>
-    <Color x:Key="Text3Color">#746C96</Color>
+    <Color x:Key="Bg0Color">#05050B</Color>
+    <Color x:Key="Bg1Color">#0B0B15</Color>
+    <Color x:Key="Bg2Color">#12121F</Color>
+    <Color x:Key="Bg3Color">#1A1A2B</Color>
+    <Color x:Key="ElevatedColor">#222236</Color>
+    <Color x:Key="StrokeColor">#2A2A44</Color>
+    <Color x:Key="StrokeSoftColor">#1E1E30</Color>
+    <Color x:Key="Text1Color">#F2F2FA</Color>
+    <Color x:Key="Text2Color">#A9A9C6</Color>
+    <Color x:Key="Text3Color">#6E6E8C</Color>
     <Color x:Key="SuccessColor">#4ADE80</Color>
     <Color x:Key="WarnColor">#FACC15</Color>
     <Color x:Key="DangerColor">#F87171</Color>
@@ -32,5 +33,20 @@
     <SolidColorBrush x:Key="WarnBrush" Color="{StaticResource WarnColor}"/>
     <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}"/>
     <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoColor}"/>
+
+    <!-- NEBULA PULSE atmospheric gradients -->
+    <LinearGradientBrush x:Key="NebulaBackdropBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#05050B" Offset="0"/>
+        <GradientStop Color="#0C0A1C" Offset="0.45"/>
+        <GradientStop Color="#070714" Offset="1"/>
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="NebulaGlowBrush">
+        <GradientStop Color="#2BA855F7" Offset="0"/>
+        <GradientStop Color="#00A855F7" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="NebulaCyanGlowBrush">
+        <GradientStop Color="#2267E8F9" Offset="0"/>
+        <GradientStop Color="#0067E8F9" Offset="1"/>
+    </RadialGradientBrush>
 
 </ResourceDictionary>

@@ -446,6 +446,166 @@
     </Style>
 
     <!-- ======================================================= -->
+    <!-- Console focus visual (NEBULA PULSE)                     -->
+    <!-- ======================================================= -->
+
+    <Style x:Key="ConsoleFocusVisual" TargetType="Control">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle RadiusX="12" RadiusY="12"
+                               Stroke="{StaticResource CyanAccentBrush}" StrokeThickness="1.6"
+                               StrokeDashArray="2.5 2.5" Margin="-4"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ======================================================= -->
+    <!-- Section carousel (console home navigation)              -->
+    <!-- ======================================================= -->
+
+    <Style x:Key="SectionCarouselListBox" TargetType="ListBox" BasedOn="{StaticResource Focusless}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="False"/>
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SectionCarouselItem" TargetType="ListBoxItem" BasedOn="{StaticResource Focusless}">
+        <Setter Property="Foreground" Value="{StaticResource Text2Brush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="6,0"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource ConsoleFocusVisual}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid Background="Transparent">
+                        <Border x:Name="glow" CornerRadius="{StaticResource Radius.Card}" Opacity="0">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{StaticResource AccentGlowColor}" BlurRadius="22"
+                                                  ShadowDepth="0" Opacity="0.8"/>
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="root" Background="{StaticResource Bg2Brush}"
+                                BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1"
+                                CornerRadius="{StaticResource Radius.Card}" Padding="20,12" MinWidth="170"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="{Binding Icon}" Width="22" Height="22" Stretch="Uniform"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Label}" FontSize="13.5" FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                    <TextBlock Text="{Binding Tooltip}" FontSize="10" Foreground="{StaticResource Text3Brush}"
+                                               Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="root" Property="Background" Value="{StaticResource Bg3Brush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Text1Brush}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="root" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="root" Property="Background" Value="{StaticResource SurfaceGlassBrush}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Text1Brush}"/>
+                            <Setter TargetName="glow" Property="Opacity" Value="0.55"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.06" Duration="{DynamicResource Anim.Focus}"
+                                                         EasingFunction="{StaticResource Ease.Out}"/>
+                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.06" Duration="{DynamicResource Anim.Focus}"
+                                                         EasingFunction="{StaticResource Ease.Out}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1" Duration="{DynamicResource Anim.Focus}"
+                                                         EasingFunction="{StaticResource Ease.Out}"/>
+                                        <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1" Duration="{DynamicResource Anim.Focus}"
+                                                         EasingFunction="{StaticResource Ease.Out}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ======================================================= -->
+    <!-- Console slider (audio controls)                         -->
+    <!-- ======================================================= -->
+
+    <Style x:Key="ConsoleSlider" TargetType="Slider" BasedOn="{StaticResource Focusless}">
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center">
+                        <Border x:Name="TrackBackground" Height="6" CornerRadius="3"
+                                Background="{StaticResource Bg3Brush}"/>
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Opacity="0" Focusable="False"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Opacity="0" Focusable="False"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="14" Height="14" Focusable="False">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Fill="{StaticResource AccentBrush}"
+                                                     Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ======================================================= -->
+    <!-- Control Center tile                                     -->
+    <!-- ======================================================= -->
+
+    <Style x:Key="ControlCenterTile" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Tile}"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="Background" Value="{StaticResource Bg2Brush}"/>
+    </Style>
+
+    <!-- ======================================================= -->
     <!-- Profile / selection cards                               -->
     <!-- ======================================================= -->
 

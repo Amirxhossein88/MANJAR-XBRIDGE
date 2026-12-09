@@ -2,13 +2,13 @@
   <PropertyGroup>
     <LangVersion>8.0</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.2.0</Version>
-    <InformationalVersion>0.2.0</InformationalVersion>
+    <Version>0.3.0</Version>
+    <InformationalVersion>0.3.0</InformationalVersion>
     <Product>MANJAR XBRIDGE</Product>
     <Authors>Amirxhossein88</Authors>
     <Company>MANJAR XBRIDGE Project</Company>
     <Copyright>Copyright (c) 2026 MANJAR XBRIDGE Project</Copyright>
-    <Description>MANJAR XBRIDGE - Your Hardware. Your Games. No Limits.</Description>
+    <Description>MANJAR XBRIDGE - Your Hardware. Your Game. Your World.</Description>
     <RepositoryUrl>https://github.com/Amirxhossein88/MANJAR-XBRIDGE</RepositoryUrl>
     <NeutralLanguage>en</NeutralLanguage>
     <Deterministic>true</Deterministic>

@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- NEBULA PULSE motion tokens (normal). Reduce Motion swaps this dictionary
+         for Motion.Reduced.xaml, re-targeting every DynamicResource duration. -->
+
+    <Duration x:Key="Anim.Instant">0:0:0.10</Duration>
+    <Duration x:Key="Anim.Fast">0:0:0.14</Duration>
+    <Duration x:Key="Anim.Focus">0:0:0.18</Duration>
+    <Duration x:Key="Anim.Page">0:0:0.24</Duration>
+    <Duration x:Key="Anim.Overlay">0:0:0.30</Duration>
+    <Duration x:Key="Anim.Slow">0:0:0.50</Duration>
+
+</ResourceDictionary>

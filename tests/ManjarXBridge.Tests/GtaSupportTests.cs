@@ -521,11 +521,11 @@ namespace ManjarXBridge.Tests
             Assert.Equal("0.3.4", profile.RuntimeVersion);
             Assert.Equal("3x", profile.FrameGeneration);
             Assert.Equal(45, reloaded.Current.Benchmark.WarmupSeconds);
-            Assert.Equal(2, reloaded.Current.SettingsVersion);
+            Assert.Equal(3, reloaded.Current.SettingsVersion);
         }
 
         [Fact]
-        public void V1SettingsFile_MigratesToV2WithoutLoss()
+        public void V1SettingsFile_MigratesToV3WithoutLoss()
         {
             var store = new SettingsStore(_log, _root);
             Directory.CreateDirectory(Path.GetDirectoryName(store.SettingsFilePath));
@@ -535,11 +535,13 @@ namespace ManjarXBridge.Tests
             File.WriteAllText(store.SettingsFilePath, v1Json);
 
             store.Load();
-            Assert.Equal(2, store.Current.SettingsVersion);
+            Assert.Equal(3, store.Current.SettingsVersion);
             Assert.Equal("Carbon", store.Current.Theme.WindowTheme);
             Assert.Equal(PerformanceProfileKind.HighPerformance, store.Current.Performance.SelectedProfile);
             Assert.NotNull(store.Current.Gta);
             Assert.NotNull(store.Current.Benchmark);
+            Assert.NotNull(store.Current.Audio);
+            Assert.NotNull(store.Current.Experience);
             Assert.Equal("rx580-performance", store.Current.Gta.SelectedGtaProfile);
         }
 

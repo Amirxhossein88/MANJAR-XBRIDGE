@@ -5,10 +5,12 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/Palette.Obsidian.xaml"/>
+                <ResourceDictionary Source="Themes/Palette.Nebula.xaml"/>
                 <ResourceDictionary Source="Themes/Accent.VioletPulse.xaml"/>
                 <ResourceDictionary Source="Themes/Typography.xaml"/>
                 <ResourceDictionary Source="Themes/Icons.xaml"/>
+                <ResourceDictionary Source="Themes/DesignTokens.xaml"/>
+                <ResourceDictionary Source="Themes/Motion.Normal.xaml"/>
                 <ResourceDictionary Source="Themes/Controls.xaml"/>
                 <ResourceDictionary Source="Themes/CustomControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>

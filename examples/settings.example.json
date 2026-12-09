@@ -1,6 +1,6 @@
 {
-  "settingsVersion": 1,
-  "appVersionAtLastSave": "0.2.0",
+  "settingsVersion": 3,
+  "appVersionAtLastSave": "0.3.0",
   "theme": {
     "windowTheme": "Obsidian",
     "accent": "VioletPulse"
@@ -68,5 +68,22 @@
     "presentMonPath": "",
     "elevatePresentMon": true,
     "selectedBenchmarkProfile": "720p-performance"
+  },
+  "audio": {
+    "masterVolume": 70,
+    "interfaceVolume": 80,
+    "ambientVolume": 35,
+    "muteAll": false,
+    "enableInterfaceSounds": true,
+    "enableAmbientAudio": false
+  },
+  "experience": {
+    "reduceMotion": false,
+    "lowEndVisualMode": false,
+    "startInConsoleMode": false,
+    "controllerRepeatDelayMs": 350,
+    "controllerRepeatRateMs": 170,
+    "controllerVibrationEnabled": true,
+    "heroBackgroundPath": ""
   }
 }

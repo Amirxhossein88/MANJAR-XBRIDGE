@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ======================================================= -->
+    <!-- NEBULA PULSE design tokens                              -->
+    <!-- Spacing, corner radius, easing. Durations live in       -->
+    <!-- Motion.Normal.xaml / Motion.Reduced.xaml so the Reduce  -->
+    <!-- Motion setting can swap every animation at once.        -->
+    <!-- ======================================================= -->
+
+    <!-- Spacing scale -->
+    <sys:Double x:Key="Space.XS">4</sys:Double>
+    <sys:Double x:Key="Space.S">8</sys:Double>
+    <sys:Double x:Key="Space.M">14</sys:Double>
+    <sys:Double x:Key="Space.L">22</sys:Double>
+    <sys:Double x:Key="Space.XL">32</sys:Double>
+
+    <!-- Corner radius scale -->
+    <CornerRadius x:Key="Radius.Card">18</CornerRadius>
+    <CornerRadius x:Key="Radius.Tile">14</CornerRadius>
+    <CornerRadius x:Key="Radius.Button">10</CornerRadius>
+    <CornerRadius x:Key="Radius.Chip">999</CornerRadius>
+
+    <!-- Easing curves (Fluent-style gentle deceleration) -->
+    <CubicEase x:Key="Ease.Out" EasingMode="EaseOut"/>
+    <CubicEase x:Key="Ease.InOut" EasingMode="EaseInOut"/>
+    <BackEase x:Key="Ease.GentleBack" EasingMode="EaseOut" Amplitude="0.35"/>
+
+    <!-- Subtle cyan highlight used sparingly (secondary accent) -->
+    <Color x:Key="CyanAccentColor">#67E8F9</Color>
+    <SolidColorBrush x:Key="CyanAccentBrush" Color="{StaticResource CyanAccentColor}"/>
+    <SolidColorBrush x:Key="CyanAccentSoftBrush" Color="#3367E8F9"/>
+
+    <!-- Text scrim gradient for the hero area -->
+    <LinearGradientBrush x:Key="HeroScrimBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#6605050F" Offset="0"/>
+        <GradientStop Color="#3105050F" Offset="0.42"/>
+        <GradientStop Color="#B205050F" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Card surface with translucency (controlled, not glassy) -->
+    <SolidColorBrush x:Key="SurfaceGlassBrush" Color="#C0141421"/>
+    <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#D91B1B2C"/>
+
+</ResourceDictionary>

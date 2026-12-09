@@ -39,6 +39,7 @@ namespace ManjarXBridge.App.ViewModels
                 RecomputeCompatibility();
             };
             LiveTick.MetricsSampled += sample => Sample = sample;
+            ServiceHub.MemoryStatus.Updated += () => Raise(nameof(MemoryHealth));
         }
 
         private static SystemStateService SystemState => ServiceHub.SystemState;
@@ -124,6 +125,100 @@ namespace ManjarXBridge.App.ViewModels
                 {
                     Raise(nameof(CompatibilityStatusText));
                     Raise(nameof(LaunchReadinessText));
+                }
+            }
+        }
+
+        // ---------- v0.3.0 console home (hero) ----------
+
+        private System.Windows.Media.ImageSource _heroBackground;
+
+        /// <summary>Cinematic hero background: user-selected artwork or the built-in MANJAR nebula.</summary>
+        public System.Windows.Media.ImageSource HeroBackground
+        {
+            get
+            {
+                if (_heroBackground != null) return _heroBackground;
+
+                var path = ServiceHub.Settings.Current.Experience.HeroBackgroundPath;
+                if (!string.IsNullOrWhiteSpace(path) && System.IO.File.Exists(path))
+                {
+                    try
+                    {
+                        var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                        bitmap.BeginInit();
+                        bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                        bitmap.UriSource = new Uri(path, UriKind.Absolute);
+                        bitmap.EndInit();
+                        bitmap.Freeze();
+                        _heroBackground = bitmap;
+                        return _heroBackground;
+                    }
+                    catch
+                    {
+                        // Fall through to the built-in artwork.
+                    }
+                }
+
+                try
+                {
+                    var uri = new Uri("pack://application:,,,/Assets/hero-default.png", UriKind.Absolute);
+                    var bitmap = new System.Windows.Media.Imaging.BitmapImage(uri);
+                    bitmap.Freeze();
+                    _heroBackground = bitmap;
+                }
+                catch
+                {
+                    _heroBackground = null;
+                }
+                return _heroBackground;
+            }
+        }
+
+        /// <summary>True when the hero uses a user-selected image (an info caption adapts).</summary>
+        public bool HasCustomHero => !string.IsNullOrWhiteSpace(ServiceHub.Settings.Current.Experience.HeroBackgroundPath);
+
+        /// <summary>Last saved benchmark summary for the hero panel. Never fabricated.</summary>
+        public string LastBenchmarkText
+        {
+            get
+            {
+                try
+                {
+                    var results = ServiceHub.BenchmarkStore.LoadAll();
+                    if (results == null || results.Count == 0)
+                    {
+                        return "No benchmark run yet - open PERFORMANCE to measure real frame times.";
+                    }
+                    ManjarXBridge.Benchmark.BenchmarkResult last = results[0];
+                    foreach (var r in results)
+                    {
+                        if (r.StartedUtc > last.StartedUtc) last = r;
+                    }
+                    var fps = last.FrameCaptureAvailable && last.RealFrames != null && last.RealFrames.AverageFps.HasValue
+                        ? Math.Round(last.RealFrames.AverageFps.Value, 1) + " real FPS"
+                        : "system metrics only";
+                    return last.ProfileDisplayName + " (" + last.StartedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm") + "): " + fps;
+                }
+                catch
+                {
+                    return "No benchmark run yet - open PERFORMANCE to measure real frame times.";
+                }
+            }
+        }
+
+        /// <summary>Visual memory health (Healthy / Caution / Critical) from real kernel facts.</summary>
+        public MemoryHealthVerdict MemoryHealth
+        {
+            get
+            {
+                try
+                {
+                    return MemoryHealthIndicator.Evaluate(ServiceHub.MemoryStatus.Latest);
+                }
+                catch
+                {
+                    return new MemoryHealthVerdict { Level = MemoryHealthLevel.Caution, Title = "Memory unknown" };
                 }
             }
         }
@@ -318,6 +413,10 @@ namespace ManjarXBridge.App.ViewModels
         public override async void OnNavigatedTo()
         {
             base.OnNavigatedTo();
+            Raise(nameof(LastBenchmarkText));
+            Raise(nameof(MemoryHealth));
+            Raise(nameof(HeroBackground));
+            Raise(nameof(HasCustomHero));
             RefreshRuntimeStatus();
             RefreshGameStatus();
             if (Snapshot == null)

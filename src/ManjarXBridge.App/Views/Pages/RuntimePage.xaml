@@ -1,6 +1,7 @@
 <UserControl x:Class="ManjarXBridge.App.Views.Pages.RuntimePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ManjarXBridge.App.Controls">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -95,6 +96,79 @@
                         <TextBlock Text="{Binding HandoffText}" Style="{StaticResource Caption}"
                                    Margin="0,10,0,0" TextWrapping="Wrap" FontFamily="Consolas"
                                    Visibility="{Binding HandoffText, Converter={StaticResource StringNotEmptyToVis}}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Capability matrix: honest runtime compatibility -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Runtime compatibility matrix" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="Every verdict comes from the upstream projects' own published requirements. MANJAR never labels an incompatible runtime as compatible and never lets you walk into a black screen."
+                                   Style="{StaticResource Caption}" Margin="0,8,0,12" TextWrapping="Wrap"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Old Wolf verdict -->
+                            <Border Grid.Column="0" Style="{StaticResource ControlCenterTile}" Margin="0,0,12,0"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:StatusChip Text="{Binding OldWolfCapability.Title}"
+                                                             Tone="{Binding OldWolfCapabilityTone}"/>
+                                        <TextBlock Text="Old Wolf / VIctory-RX580" Style="{StaticResource Caption}"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding OldWolfCapability.Summary}" Style="{StaticResource AppTextSecondary}"
+                                               Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                    <ItemsControl ItemsSource="{Binding OldWolfCapability.Reasons}" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontSize="11.5" Foreground="{StaticResource Text2Brush}"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="&#8226;  "/><Run Text="{Binding}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding OldWolfCapability.SourceNote}" Style="{StaticResource Caption}"
+                                               Margin="0,8,0,0" Opacity="0.8" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- LARP verdict -->
+                            <Border Grid.Column="1" Style="{StaticResource ControlCenterTile}" Margin="0"
+                                    BorderBrush="#66F87171" BorderThickness="1">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:StatusChip Text="{Binding LarpCapability.Title}"
+                                                             Tone="{Binding LarpCapabilityTone}"/>
+                                        <TextBlock Text="LARP / LarpCity" Style="{StaticResource Caption}"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding LarpCapability.Summary}" Style="{StaticResource AppTextSecondary}"
+                                               Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                    <ItemsControl ItemsSource="{Binding LarpCapability.Reasons}" Margin="0,8,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock FontSize="11.5" Foreground="{StaticResource Text2Brush}"
+                                                           TextWrapping="Wrap">
+                                                    <Run Text="&#8226;  "/><Run Text="{Binding}"/>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{Binding LarpCapability.SourceNote}" Style="{StaticResource Caption}"
+                                               Margin="0,8,0,0" Opacity="0.8" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="Future runtimes: the capability system is data-driven - when an upstream project publishes real support for mesh-shader-less GPUs, its verdict can be re-evaluated against measured facts, not wishes. Full research with exact quotes: docs/LARP-COMPATIBILITY-RESEARCH.md."
+                                   Style="{StaticResource Caption}" Margin="0,12,0,0" TextWrapping="Wrap" Opacity="0.9"/>
                     </StackPanel>
                 </Border>
 

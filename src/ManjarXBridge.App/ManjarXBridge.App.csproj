@@ -21,6 +21,13 @@
     <Reference Include="System.Management" />
   </ItemGroup>
 
+  <!-- v0.3.0: original NEBULA PULSE audio set + built-in hero artwork.
+       All audio is synthesized by scripts/make_v030_assets.py (see docs/AUDIO-LICENSING.md). -->
+  <ItemGroup>
+    <Resource Include="Assets\Audio\*.wav" />
+    <Resource Include="Assets\hero-default.png" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\ManjarXBridge.Core\ManjarXBridge.Core.csproj" />
     <ProjectReference Include="..\ManjarXBridge.Logging\ManjarXBridge.Logging.csproj" />

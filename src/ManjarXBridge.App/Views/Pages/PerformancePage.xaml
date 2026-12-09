@@ -17,6 +17,39 @@
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
             <StackPanel>
 
+                <!-- Live telemetry charts (real samples only) -->
+                <Border Style="{StaticResource Card}" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Live telemetry (last 90 samples)" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Text="GPU and RAM utilization are read live from the system counters. Frame-time data appears only while a real PresentMon capture is running - MANJAR never animates invented values."
+                                   Style="{StaticResource Caption}" Margin="0,6,0,12" TextWrapping="Wrap"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                <TextBlock Text="GPU utilization %" Style="{StaticResource Caption}"/>
+                                <Border Height="72" Margin="0,4,0,0" Background="{StaticResource Bg1Brush}"
+                                        CornerRadius="8" BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1">
+                                    <controls:LiveSeriesChart Title="GPU" Series="{Binding GpuSeries}"
+                                                              SeriesBrush="{StaticResource AccentBrush}" MaxValue="100"/>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                <TextBlock Text="RAM usage %" Style="{StaticResource Caption}"/>
+                                <Border Height="72" Margin="0,4,0,0" Background="{StaticResource Bg1Brush}"
+                                        CornerRadius="8" BorderBrush="{StaticResource StrokeSoftBrush}" BorderThickness="1">
+                                    <controls:LiveSeriesChart Title="RAM" Series="{Binding RamSeries}"
+                                                              SeriesBrush="{StaticResource CyanAccentBrush}" MaxValue="100"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding FrameCaptureStateText}" Style="{StaticResource Caption}"
+                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
                 <!-- FPS pair -->
                 <WrapPanel>
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14">

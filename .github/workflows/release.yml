@@ -89,10 +89,89 @@ jobs:
             Write-Host "launcher.log not found at $log - skipping log scan."
           }
 
+      - name: Capture UI screenshots (windowed + console mode)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $exe = "src/ManjarXBridge.App/bin/Release/net481/ManjarXBridge.App.exe"
+          New-Item -ItemType Directory -Force -Path "screenshots" | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Shot {
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+            [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+            public struct RECT { public int Left, Top, Right, Bottom; }
+          }
+          "@
+
+          function Save-Shot([string]$path) {
+            Start-Sleep -Milliseconds 700
+            $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            Write-Host "saved $path"
+          }
+
+          function Send-Key([string]$key) {
+            [System.Windows.Forms.SendKeys]::SendWait($key)
+            Start-Sleep -Milliseconds 500
+          }
+
+          # --- Windowed captures ---
+          $proc = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          $proc.Refresh()
+          if (-not $proc.HasExited) {
+            [Shot]::SetForegroundWindow($proc.MainWindowHandle) | Out-Null
+            Save-Shot "screenshots/01-home-hero.png"
+            Send-Key "{RIGHT}"
+            Save-Shot "screenshots/02-gta-setup.png"
+            Send-Key "{RIGHT}"
+            Save-Shot "screenshots/03-performance.png"
+            Send-Key "{RIGHT}"
+            Save-Shot "screenshots/04-runtime.png"
+            Send-Key "{LEFT}{LEFT}{LEFT}"
+            # Control Center (Y)
+            Send-Key "y"
+            Start-Sleep -Milliseconds 900
+            Save-Shot "screenshots/05-control-center.png"
+            Send-Key "{ESC}"
+            Start-Sleep -Milliseconds 400
+            Send-Key "{LEFT}{LEFT}"   # back to SETTINGS
+            Save-Shot "screenshots/06-settings-audio.png"
+          }
+
+          # --- Console (fullscreen) mode ---
+          if (-not $proc.HasExited) {
+            Send-Key "{F11}"
+            Start-Sleep -Seconds 2
+            Save-Shot "screenshots/07-console-mode.png"
+            Send-Key "{F11}"
+            Start-Sleep -Milliseconds 600
+          }
+          if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
+
+          Get-ChildItem screenshots | Select-Object Name, Length
+
+      - name: Upload screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-pulse-screenshots
+          path: screenshots/*.png
+          if-no-files-found: ignore
+
       - name: Assemble dist folder
         shell: pwsh
         run: |
-          $dist = "dist/ManjarXBridge-v0.2.0-win-x64"
+          $dist = "dist/ManjarXBridge-v0.3.0-win-x64"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
           Copy-Item -Recurse -Force src/ManjarXBridge.App/bin/Release/net481/* $dist/
           Copy-Item README.md $dist/
@@ -100,13 +179,13 @@ jobs:
           Copy-Item docs/* "$dist/docs/" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$dist/examples" | Out-Null
           Copy-Item examples/* "$dist/examples/" -Recurse -Force
-          Compress-Archive -Path $dist -DestinationPath "dist/ManjarXBridge-v0.2.0-win-x64.zip" -Force
+          Compress-Archive -Path $dist -DestinationPath "dist/ManjarXBridge-v0.3.0-win-x64.zip" -Force
           Get-ChildItem $dist | Select-Object Name, Length
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "MANJAR XBRIDGE v0.2.0 - GTA VI Runtime Integration & Performance Engine"
-          body_path: docs/RELEASE-NOTES-v0.2.0.md
-          files: dist/ManjarXBridge-v0.2.0-win-x64.zip
+          name: "MANJAR XBRIDGE v0.3.0 - PROJECT NEBULA: Console Experience & Runtime Intelligence"
+          body_path: docs/RELEASE-NOTES-v0.3.0.md
+          files: dist/ManjarXBridge-v0.3.0-win-x64.zip
           fail_on_unmatched_files: true

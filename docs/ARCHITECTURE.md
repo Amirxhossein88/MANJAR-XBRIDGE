@@ -79,3 +79,32 @@ Global exception handling: `DispatcherUnhandledException`, `AppDomain.UnhandledE
 ## Testing
 
 `ManjarXBridge.Tests` (xUnit, multi-targeted to run on .NET 8 tooling) covers settings persistence (round-trip, backup, corruption, restore), logging (rotation, sanitizer, ring buffer), compatibility honesty (no provider claims `Available` without the engine on disk), and core model behavior. CI builds the WPF solution on a Windows runner and smoke-launches the built exe.
+
+## v0.3.0 console experience layer
+
+- **NEBULA PULSE design system** - token dictionaries only: `Palette.Nebula`
+  (default palette), `DesignTokens.xaml` (spacing/radius/easing), `Motion.Normal`
+  + `Motion.Reduced` (every animation duration as `Anim.*` resources). All
+  storyboards bind durations via `{DynamicResource}`, so `Motion.Apply()` swaps
+  one dictionary and Reduce Motion re-targets the whole application.
+- **Console shell** (`MainWindow.xaml`) - top bar, horizontal section carousel,
+  page host, status rail and the Control Center overlay. The shell owns
+  animations, sounds and input routing; pages stay pure MVVM content.
+- **Audio engine** (`AudioService`) - WPF MediaPlayer pool (3 instances per
+  sound, round-robin, debounced via `AudioPolicy` in ManjarXBridge.Configuration),
+  plus an optional seamless ambient loop. `AudioPolicy` volume/mute/debounce
+  rules are pure and unit-tested.
+- **Controller engine** - `ControllerInputMapper` (ManjarXBridge.Core.Input, pure,
+  tested) + `ControllerService` (App) which loads XInput 1.4/1.3/9.1.0 via
+  LoadLibrary, polls at 30 Hz and raises `ControllerAction`s. No global hooks;
+  polling pauses while a game runs.
+- **Runtime intelligence** - `RuntimeCapabilityMatrix` (GtaSupport, pure, tested)
+  evaluates Old Wolf / LARP against the classified GPU generation. Verdicts and
+  quotes are sourced in docs/LARP-COMPATIBILITY-RESEARCH.md.
+- **Live charts** - `LiveSeriesChart`, a lightweight WPF FrameworkElement
+  (StreamGeometry polyline) fed by real metric history; no chart libraries.
+- **Memory health** - `MemoryHealthIndicator` (GtaSupport, pure, tested) maps
+  kernel facts to Healthy / Caution / Critical for the hero banner.
+
+Settings gain `AudioSettings` and `ExperienceSettings` (settings version 3,
+migrated defensively from v1/v2 without loss).

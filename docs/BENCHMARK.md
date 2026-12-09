@@ -1,4 +1,4 @@
-# Benchmark Guide (v0.2.0)
+# Benchmark Guide (v0.3.0)
 
 The MANJAR XBRIDGE benchmark measures what actually happens on your machine.
 Every number in a report comes from a measurement; anything not measurable is

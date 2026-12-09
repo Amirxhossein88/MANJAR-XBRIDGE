@@ -56,6 +56,8 @@ namespace ManjarXBridge.App.ViewModels
             BackupCommand = new Core.Mvvm.RelayCommand(BackupNow);
             RestoreCommand = new Core.Mvvm.RelayCommand(RestoreLatestBackup);
             ResetCommand = new Core.Mvvm.RelayCommand(ResetToDefaults);
+            BrowseHeroCommand = new Core.Mvvm.RelayCommand(BrowseHeroBackground);
+            ClearHeroCommand = new Core.Mvvm.RelayCommand(ClearHeroBackground);
         }
 
         public Core.Mvvm.RelayCommand SelectThemeCommand { get; }
@@ -66,7 +68,6 @@ namespace ManjarXBridge.App.ViewModels
         public Core.Mvvm.RelayCommand BackupCommand { get; }
         public Core.Mvvm.RelayCommand RestoreCommand { get; }
         public Core.Mvvm.RelayCommand ResetCommand { get; }
-
         public ObservableCollection<NamedOptionViewModel> WindowThemes { get; }
         public ObservableCollection<NamedOptionViewModel> Accents { get; }
 
@@ -307,7 +308,73 @@ namespace ManjarXBridge.App.ViewModels
             DefaultArguments = s.Launch.DefaultArguments;
             AlwaysUseExeDirectory = s.Launch.AlwaysUseExeDirectory;
             EnginesRootPath = s.Compatibility.EnginesRootPath;
+            Audio = new AudioSettingsProxy(s.Audio);
+            Experience = new ExperienceSettingsProxy(s.Experience);
+            Raise(nameof(HeroBackgroundPath));
             Raise(nameof(DataRootText));
+        }
+
+        // ---------- v0.3.0: audio + experience ----------
+
+        private AudioSettingsProxy _audio;
+
+        public AudioSettingsProxy Audio
+        {
+            get => _audio;
+            private set
+            {
+                if (Set(ref _audio, value))
+                {
+                    SaveQuietly();
+                }
+            }
+        }
+
+        private ExperienceSettingsProxy _experience;
+
+        public ExperienceSettingsProxy Experience
+        {
+            get => _experience;
+            private set => Set(ref _experience, value);
+        }
+
+        public string HeroBackgroundPath
+        {
+            get => ServiceHub.Settings.Current.Experience.HeroBackgroundPath;
+            set
+            {
+                if (_experience != null)
+                {
+                    _experience.HeroBackgroundPath = value ?? "";
+                }
+                Raise(nameof(HeroBackgroundPath));
+                SaveQuietly();
+            }
+        }
+
+        public Core.Mvvm.RelayCommand BrowseHeroCommand { get; }
+
+        public Core.Mvvm.RelayCommand ClearHeroCommand { get; }
+
+        private void BrowseHeroBackground()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Choose hero background artwork",
+                Filter = "Image files|*.png;*.jpg;*.jpeg;*.bmp|All files|*.*"
+            };
+            if (dialog.ShowDialog() == true)
+            {
+                // Store the image path as user configuration; MANJAR never copies or
+                // redistributes game assets - this is the user's own chosen artwork.
+                HeroBackgroundPath = dialog.FileName;
+                ServiceHub.Log.Info("settings", "Hero background set to user artwork.");
+            }
+        }
+
+        private void ClearHeroBackground()
+        {
+            HeroBackgroundPath = "";
         }
 
         private static void OpenFolder(string path)

@@ -45,8 +45,12 @@ namespace ManjarXBridge.App.Bootstrap
         public static BenchmarkEngine Benchmark { get; private set; }
         public static BenchmarkStore BenchmarkStore { get; private set; }
 
-        public static string Version => "0.2.0";
-        public static string Slogan => "Your Hardware. Your Games. No Limits.";
+        // v0.3.0: console experience services.
+        public static AudioService Audio { get; private set; }
+        public static ControllerService Controller { get; private set; }
+
+        public static string Version => "0.3.0";
+        public static string Slogan => "Your Hardware. Your Game. Your World.";
 
         public static void Init()
         {
@@ -88,6 +92,11 @@ namespace ManjarXBridge.App.Bootstrap
             Dialogs = new DialogService();
             Navigation = new NavigationService(CreateViewModel);
 
+            // v0.3.0: console experience - original sound set + controller input.
+            Audio = new AudioService(Log);
+            Audio.UpdateSettings(Settings.Current.Audio);
+            Controller = new ControllerService(Log);
+
             // Per-game monitoring follows the dedicated GTA VI configuration.
             Metrics.SetGameProcessName(GtaSettings.GameExecutableName.Replace(".exe", ""));
 
@@ -116,6 +125,8 @@ namespace ManjarXBridge.App.Bootstrap
         public static void Shutdown()
         {
             try { Benchmark?.Cancel(); } catch { }
+            try { Controller?.Dispose(); } catch { }
+            try { Audio?.Shutdown(); } catch { }
             try { LiveTick?.Stop(); } catch { }
             try { Settings?.Save(Settings.Current); } catch { }
             Log?.Info("app", "MANJAR XBRIDGE shutting down.");

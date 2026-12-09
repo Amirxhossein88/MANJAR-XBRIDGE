@@ -4,70 +4,136 @@
              xmlns:controls="clr-namespace:ManjarXBridge.App.Controls">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0" Margin="26,20,26,4">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Dashboard" Style="{StaticResource H1}"/>
-                <TextBlock Text="GTA VI on RX 580" Style="{StaticResource AppTextSecondary}"
-                           Margin="16,3,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource Icon.Refresh}" Width="14" Height="14" Stretch="Uniform"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                              StrokeThickness="1.6" Margin="0,0,8,0"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                        <TextBlock Text="Refresh system"/>
-                    </StackPanel>
-                </Button>
-            </StackPanel>
-        </Grid>
-
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="26,12,26,20">
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="0,0,0,16">
             <StackPanel>
 
-                <!-- Launch area -->
-                <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,14"
-                        BorderBrush="{StaticResource AccentSoftBrush}" BorderThickness="1">
+                <!-- ================= NEBULA PULSE hero ================= -->
+                <Border CornerRadius="20" Margin="0,0,0,16" ClipToBounds="True" Height="330">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="GTA VI" Style="{StaticResource H1}" VerticalAlignment="Center"/>
-                                <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="5" Padding="8,3"
-                                        Margin="14,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ProfileText}" Style="{StaticResource BadgeText}"
-                                               Foreground="{StaticResource AccentBrush}"/>
-                                </Border>
+                        <Image Source="{Binding HeroBackground}" Stretch="UniformToFill"/>
+                        <Border Background="{StaticResource HeroScrimBrush}"/>
+
+                        <Grid Margin="34,26,34,24">
+                            <StackPanel VerticalAlignment="Bottom" MaxWidth="860" HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Background="{StaticResource AccentSoftBrush}" CornerRadius="6"
+                                            Padding="9,3" VerticalAlignment="Center">
+                                        <TextBlock Text="GTA VI" FontSize="11.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource AccentBrush}"/>
+                                    </Border>
+                                    <Border Background="{StaticResource CyanAccentSoftBrush}" CornerRadius="6"
+                                            Padding="9,3" Margin="8,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="RX 580 - POLARIS EDITION" FontSize="11.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource CyanAccentBrush}"/>
+                                    </Border>
+                                    <Border Background="{StaticResource Bg3Brush}" CornerRadius="6"
+                                            Padding="9,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding HasCustomHero, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="CUSTOM ARTWORK" FontSize="11.5" FontWeight="Bold"
+                                                   Foreground="{StaticResource Text2Brush}"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock Text="GRAND THEFT AUTO VI" FontSize="40" FontWeight="Bold"
+                                           Foreground="{StaticResource Text1Brush}" Margin="0,12,0,0"/>
+                                <TextBlock Text="YOUR HARDWARE. YOUR GAME. YOUR WORLD."
+                                           Style="{StaticResource Caption}" FontSize="12.5" Margin="0,4,0,0"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                    <controls:StatusChip Text="{Binding RuntimeStatusText}"
+                                                         Tone="{Binding RuntimeReport, Converter={StaticResource RuntimeStatusToTone}}"/>
+                                    <controls:StatusChip Text="{Binding GameStatusText}" Margin="8,0,0,0"
+                                                         Tone="{Binding GameReport, Converter={StaticResource GameStatusToTone}}"/>
+                                    <controls:StatusChip Text="{Binding CompatibilityStatusText}" Margin="8,0,0,0"
+                                                         Tone="{Binding PolarisInfo, Converter={StaticResource PolarisStatusToTone}}"/>
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding LaunchReadinessText}" Style="{StaticResource AppText}"
+                                           Margin="0,12,0,0" MaxWidth="620" TextWrapping="Wrap"
+                                           TextAlignment="Left" HorizontalAlignment="Left"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding LaunchCommand}"
+                                            MinWidth="220" MinHeight="48" FontSize="14">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Icon.Play}" Width="17" Height="17" Stretch="Uniform"
+                                                  Fill="White" Margin="0,0,10,0"/>
+                                            <TextBlock Text="LAUNCH GTA VI" FontWeight="Bold"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}"
+                                            MinHeight="48" Margin="12,0,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource Icon.Refresh}" Width="14" Height="14" Stretch="Uniform"
+                                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                  StrokeThickness="1.6" Margin="0,0,8,0"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                            <TextBlock Text="Refresh system"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Border Background="{StaticResource SurfaceGlassBrush}" CornerRadius="10" Padding="14,10"
+                                            Margin="12,0,0,0" MaxWidth="430" VerticalAlignment="Stretch">
+                                        <StackPanel>
+                                            <TextBlock Text="LAST BENCHMARK" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding LastBenchmarkText}" FontSize="11.5"
+                                                       Foreground="{StaticResource Text2Brush}" Margin="0,4,0,0"
+                                                       TextWrapping="Wrap" MaxHeight="40"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </StackPanel>
-                            <TextBlock Text="{Binding LaunchReadinessText}" Style="{StaticResource AppText}"
-                                       Margin="0,10,0,0"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                <controls:StatusChip Text="{Binding RuntimeStatusText}"
-                                                     Tone="{Binding RuntimeReport, Converter={StaticResource RuntimeStatusToTone}}"/>
-                                <controls:StatusChip Text="{Binding GameStatusText}" Margin="8,0,0,0"
-                                                     Tone="{Binding GameReport, Converter={StaticResource GameStatusToTone}}"/>
-                                <controls:StatusChip Text="{Binding CompatibilityStatusText}" Margin="8,0,0,0"
-                                                     Tone="{Binding PolarisInfo, Converter={StaticResource PolarisStatusToTone}}"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Command="{Binding LaunchCommand}"
-                                VerticalAlignment="Center" Margin="20,0,0,0" MinWidth="200" MinHeight="46">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource Icon.Play}" Width="16" Height="16" Stretch="Uniform"
-                                      Fill="White" Margin="0,0,10,0"/>
-                                <TextBlock Text="LAUNCH GTA VI" FontWeight="SemiBold" FontSize="14"/>
-                            </StackPanel>
-                        </Button>
+                        </Grid>
                     </Grid>
+                </Border>
+
+                <!-- Memory health banner (visual indicator, honest levels) -->
+                <Border CornerRadius="14" Padding="16,12" Margin="0,0,0,16">
+                    <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                            <Setter Property="BorderBrush" Value="#30FACC15"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding MemoryHealth.Level}" Value="Critical">
+                                    <Setter Property="BorderBrush" Value="#66F87171"/>
+                                    <Setter Property="Background" Value="#1A2A1420"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding MemoryHealth.Level}" Value="Caution">
+                                    <Setter Property="BorderBrush" Value="#44FACC15"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding MemoryHealth.Level}" Value="Healthy">
+                                    <Setter Property="BorderBrush" Value="#334ADE80"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="12" Height="12" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MemoryHealth.Level}" Value="Caution">
+                                            <Setter Property="Fill" Value="{StaticResource WarnBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding MemoryHealth.Level}" Value="Critical">
+                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <StackPanel Margin="12,0,0,0">
+                            <TextBlock Text="MEMORY HEALTH" Style="{StaticResource Caption}"/>
+                            <TextBlock Text="{Binding MemoryHealth.Summary}" FontSize="12.5"
+                                       Foreground="{StaticResource Text1Brush}" Margin="0,3,0,0"
+                                       TextWrapping="Wrap" MaxWidth="900"/>
+                        </StackPanel>
+                        <TextBlock Text="16 GB RAM mode stays experimental: the upstream runtime documents 20-23 GB of RAM use and recommends 32 GB physical RAM."
+                                   Style="{StaticResource Caption}" Margin="24,0,0,0" VerticalAlignment="Center"
+                                   MaxWidth="380" TextWrapping="Wrap" Opacity="0.9"/>
+                    </StackPanel>
                 </Border>
 
                 <!-- FPS pair: REAL vs DISPLAYED - never merged -->
@@ -76,7 +142,7 @@
                         <StackPanel>
                             <TextBlock Text="REAL FPS (rendered)" Style="{StaticResource CardTitle}"/>
                             <TextBlock Text="{Binding RealFpsText}" FontSize="34" FontWeight="SemiBold"
-                                       Foreground="{StaticResource AccentBrush}" Margin="0,8,0,0"/>
+                                       Foreground="{StaticResource CyanAccentBrush}" Margin="0,8,0,0"/>
                             <TextBlock Text="Frames actually rendered by the game (PresentMon capture)."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -85,16 +151,16 @@
                         <StackPanel>
                             <TextBlock Text="DISPLAY FPS (generated)" Style="{StaticResource CardTitle}"/>
                             <TextBlock Text="{Binding DisplayFpsText}" FontSize="34" FontWeight="SemiBold"
-                                       Foreground="{StaticResource InfoBrush}" Margin="0,8,0,0"/>
+                                       Foreground="{StaticResource AccentBrush}" Margin="0,8,0,0"/>
                             <TextBlock Text="Frames presented after frame generation (2X/3X). Shown separately from real FPS."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
                         <StackPanel>
-                            <controls:MetricBar Title="Live utilization" Percent="{Binding LiveCpu, Mode=OneWay}"
+                            <controls:MetricBar Title="Live CPU" Percent="{Binding LiveCpu, Mode=OneWay}"
                                                 Margin="0,0,0,10"/>
-                            <controls:MetricBar Title="Live RAM usage" Percent="{Binding LiveRam, Mode=OneWay}"/>
+                            <controls:MetricBar Title="Live RAM" Percent="{Binding LiveRam, Mode=OneWay}"/>
                             <TextBlock Text="{Binding LastRefreshText}" Style="{StaticResource Caption}"
                                        Margin="0,10,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
@@ -150,7 +216,7 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- Memory: total, available, commit - all real sources -->
+                    <!-- Memory -->
                     <Border Style="{StaticResource CardHoverable}" Width="330" Margin="0,0,14,14" Padding="18">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -208,7 +274,7 @@
                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding GameFolderText}"/>
                             <TextBlock Text="{Binding RuntimeVersionText}" Style="{StaticResource Caption}"
                                        Margin="0,8,0,0" TextWrapping="Wrap"/>
-                            <TextBlock Text="Configure the folder in GTA VI Setup; manage Old Wolf in Runtime Engine."
+                            <TextBlock Text="Configure the folder in GTA VI Setup; manage Old Wolf in RUNTIME."
                                        Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
